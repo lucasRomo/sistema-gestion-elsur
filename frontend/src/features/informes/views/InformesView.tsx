@@ -16,7 +16,7 @@ import { InformeChartRenderer } from '../charts/InformeChartRenderer';
 import { exportarInformePDF } from '../utils/exportarPdfUtils';
 
 import { useFiltrosFecha } from '../hooks/useFiltrosFecha';
-import { useInformesData } from '../hooks/useInformesData';
+import { useInformesData, datosInformesEnCache, type DatosInformesCargados } from '../hooks/useInformesData';
 import { useMetricasInforme } from '../hooks/useMetricasInformes';
 import { useComparacionInforme } from '../hooks/useComparacionInforme';
 
@@ -85,8 +85,7 @@ export const InformesView: React.FC = () => {
   const esAdmin = usuarioLogueado?.rol?.nombreRol?.toUpperCase() === 'ADMIN';
 
   useEffect(() => {
-    datos.cargarDatos(true, 'Error al cargar los informes iniciales').then((resultado) => {
-      if (!resultado) return;
+    const mostrar = (resultado: DatosInformesCargados) =>
       procesarMetricas(
         fechaDesdeInput,
         fechaHastaInput,
@@ -99,6 +98,11 @@ export const InformesView: React.FC = () => {
         resultado.averiasRaw,
         resultado.categoriasClienteRaw
       );
+    // Si ya se abrió Informes en esta sesión, se muestra lo de esa vez mientras se actualiza.
+    const enCache = datosInformesEnCache();
+    if (enCache) mostrar(enCache);
+    datos.cargarDatos(true, 'Error al cargar los informes iniciales').then((resultado) => {
+      if (resultado) mostrar(resultado);
     });
   }, []);
 
