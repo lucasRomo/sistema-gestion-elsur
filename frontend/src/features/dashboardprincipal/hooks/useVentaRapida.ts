@@ -5,6 +5,7 @@ import type { CategoriaCliente } from '../../clientes/types/CategoriaCliente';
 import type { Maquina } from '../../maquinas/types/Maquina';
 import { API_BASE_URL, apiFetch, extraerMensajeError } from '../../../config/api';
 import { showLoading, hideLoading } from '../../../config/loadingStore';
+import { pedidoService } from '../../pedidos/general/service/pedidoService';
 
 import { formatearMonto, ahoraLocalISO } from '../../../utils/formato';
 // Respaldo por merma: 5 unidades del producto, pasadas a la unidad de cada insumo con su consumo de la receta
@@ -125,19 +126,17 @@ export const useVentaRapida = () => {
 
   const fetchPedidosPendientes = async () => {
     try {
-      const response = await apiFetch(`${API_BASE_URL}/pedidos/activos`);
-      if (response.ok) {
-        const data = await response.json();
-        const ESTADOS_INACTIVOS = ['FINALIZADO', 'ENTREGADO', 'CANCELADO', 'COMPLETADO', 'RECHAZADO'];
+      // Mismo pedido que la tarjeta de pedidos y las notificaciones: si ya está en curso se reusa.
+      const data: any[] = await pedidoService.obtenerActivos();
+      const ESTADOS_INACTIVOS = ['FINALIZADO', 'ENTREGADO', 'CANCELADO', 'COMPLETADO', 'RECHAZADO'];
 
-        const activos = data.filter((p: any) => {
-          const estadoUpper = (p.estado || '').toString().trim().toUpperCase();
-          const esPresupuesto = Boolean(p.es_presupuesto || p.esPresupuesto);
-          return !esPresupuesto && !ESTADOS_INACTIVOS.includes(estadoUpper);
-        });
+      const activos = data.filter((p: any) => {
+        const estadoUpper = (p.estado || '').toString().trim().toUpperCase();
+        const esPresupuesto = Boolean(p.es_presupuesto || p.esPresupuesto);
+        return !esPresupuesto && !ESTADOS_INACTIVOS.includes(estadoUpper);
+      });
 
-        setPedidosPendientes(activos);
-      }
+      setPedidosPendientes(activos);
     } catch (error) {
       console.error('Error al obtener pedidos pendientes:', error);
     }
