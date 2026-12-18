@@ -41,7 +41,8 @@ public class MovimientoCaja {
     @JoinColumn(name = "id_usuario", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    @JsonIgnoreProperties("rol") // sin esto cada fila repite el rol con todos sus permisos
+    // Solo el nombre: antes cada fila repetía el rol con sus permisos y la persona con su dirección.
+    @tools.jackson.databind.annotation.JsonSerialize(using = com.elsur.sistema_gestion.models.json.ResumenPersona.DeUsuario.class)
     private Usuario usuario;
 
     @ManyToOne
