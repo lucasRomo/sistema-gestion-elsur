@@ -1,6 +1,8 @@
 import type { Pedido } from '../../general/types/Pedido';
 import { API_BASE_URL, apiFetch, extraerMensajeError } from '../../../../config/api';
 
+let activosEnCurso: Promise<Pedido[]> | null = null;
+
 export const pedidoService = {
 
   obtenerPorId: async (idPedido: number): Promise<any | null> => {
@@ -32,10 +34,17 @@ export const pedidoService = {
   },
 
   // Solo pedidos en cola (sin entregados, cancelados, devueltos ni ventas rápidas).
+  // Si ya hay un pedido en curso se reusa: el panel principal lo pedía dos veces a la vez
+  // (tarjeta de pedidos y notificaciones). Cada llamador recibe su propia copia de la lista.
   obtenerActivos: async (): Promise<Pedido[]> => {
-    const response = await apiFetch(`${API_BASE_URL}/pedidos/activos`);
-    if (!response.ok) throw new Error('Error al obtener la lista de pedidos');
-    return await response.json();
+    if (!activosEnCurso) {
+      activosEnCurso = (async () => {
+        const response = await apiFetch(`${API_BASE_URL}/pedidos/activos`);
+        if (!response.ok) throw new Error('Error al obtener la lista de pedidos');
+        return (await response.json()) as Pedido[];
+      })().finally(() => { activosEnCurso = null; });
+    }
+    return [...(await activosEnCurso)];
   },
 
   actualizarUbicacion: async (idPedido: number, nuevaUbicacion: string) => {
