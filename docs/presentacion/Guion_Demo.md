@@ -40,7 +40,8 @@ Si vienen atrasados, lo primero que se puede saltear es el paso 3 del bloque 3 (
 - Nadie más tiene que usar la demo hasta que termine la presentación: todos comparten la misma base de datos.
 
 **10 minutos antes**
-- Despertar el backend. En el plan gratis, Render se duerme y tarda cerca de un minuto en arrancar: abran la demo, entren como Dueño y esperen a que cargue el panel.
+- Despertar el backend. En el plan gratis, Render se duerme y tarda cerca de dos minutos en arrancar: abran la demo, entren como Dueño y esperen a que cargue el panel.
+- En esa misma pestaña, abran **Informes** una vez y esperen a que se vaya "Consolidando métricas" (5 a 7 segundos), y vuelvan al Panel principal. Así, en el bloque 8 Informes aparece al instante. No recarguen la página (F5) después, porque eso lo borra.
 - Dejen abiertas estas pestañas:
   1. El PowerPoint en modo presentación.
   2. Chrome normal con la demo, después de tocar "Entrar como Dueño", parado en el Panel principal.
@@ -194,7 +195,7 @@ Frase para pasar a la demo: *"Vamos a hacer de cuenta que es un día normal en e
 
 **Qué se muestra:** el dueño ve el negocio sin estar en el local, y la caja cierra con arqueo.
 
-1. Menú **Informes** → botón **Mes** (no *Hoy*, que solo tiene lo de esta demo). Entren a:
+1. Menú **Informes** → botón **Mes** (no *Hoy*, que solo tiene lo de esta demo). Si lo abrieron en la preparación aparece al instante; si no, tarda unos 6 segundos en "Consolidando métricas" (es la primera vez que arma dos meses de pedidos). Entren a:
    - *Finanzas y Caja*: ingresos y medios de pago;
    - *Rendimiento y Operaciones*: pedidos por empleado;
    - *Auditoría y Control*: arqueos con diferencias, mermas y fallas de máquinas (aparece la de la anilladora de hoy).
@@ -219,3 +220,31 @@ Frase final: *"Esto es GestaPro: el local entero en un solo sistema, y el dueño
 - **¿Anda con mucho volumen?** La demo tiene cinco meses de uso: casi 2.000 pedidos, 2.500 movimientos de caja y 175 productos. Los tiempos medidos están en la sección siguiente.
 - **¿Los libros del repositorio son reales?** Los títulos son clásicos de dominio público, textos legales y manuales de cátedra inventados. Los PDF de la demo son extractos de muestra.
 - **¿Qué quedó afuera?** La venta por internet, la logística y la facturación impositiva avanzada (son los límites del estudio inicial).
+
+---
+
+## Tiempos de carga (medidos en Render el 17/12/2026)
+
+Medidos con un navegador real contra https://gestapro-demo.vercel.app, con todos los datos de la demo cargados: desde que se toca el menú hasta que la tabla está llena y no queda ningún "Cargando".
+
+| Pantalla | Qué carga | Tiempo |
+|---|---|---|
+| Render dormido (primer ingreso) | arranque del servidor | 1 a 2 minutos |
+| Panel principal | cola del taller, stock bajo, caja | 1,8 s (5 s el primero después de arrancar) |
+| Pedidos Pendientes | 53 pedidos en el taller | 0,5 s |
+| Historial de Pedidos | 50 por página, de casi 1.900 | 0,5 s |
+| Crear Pedido | productos, clientes y recetas | 0,5 a 2 s |
+| Caja | turno y movimientos del día | 0,8 a 1 s |
+| Repositorio Digital | 86 documentos y la vista previa del primero | 1 s |
+| Insumos / Productos | 74 insumos / 175 productos | 0,5 s |
+| Compra de Insumos | insumos, productos sin receta y proveedores | 0,5 s |
+| Clientes / Proveedores / Máquinas | 99 / 25 / 16 filas | 0,5 s |
+| Gestión de Usuarios / Historial de Actividad | 14 usuarios / 50 registros por página | 0,5 s |
+| Matriz de Permisos | roles y permisos | 1,2 a 1,6 s |
+| Informes | dos meses de pedidos y caja (~800 pedidos, ~1.000 movimientos) | 5 a 7 s la primera vez; 0,2 s después |
+
+Qué se arregló al medir:
+- **Compra de Insumos** pedía la receta de cada producto por separado (175 pedidos a la vez) y en Render quedaba cargando sin terminar. Ahora trae todas las recetas juntas: 0,5 s.
+- **Informes** respondía 9 MB entre pedidos y caja, porque cada historial y cada movimiento repetía la persona completa del empleado. Ahora va resumida (6 MB) y la base se consulta en 7 viajes en vez de 52.
+- Lo que queda de Informes es tiempo de procesador: el plan gratis de Render es mucho más lento que una computadora común (en local la misma consulta tarda medio segundo). Por eso Informes recuerda lo último que cargó y lo muestra al instante mientras se actualiza.
+
