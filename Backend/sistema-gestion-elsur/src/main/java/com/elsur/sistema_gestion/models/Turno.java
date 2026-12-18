@@ -17,6 +17,7 @@ public class Turno {
 
     @ManyToOne
     @JoinColumn(name = "id_usuario")
+    @tools.jackson.databind.annotation.JsonSerialize(using = com.elsur.sistema_gestion.models.json.ResumenPersona.DeUsuario.class)
     private Usuario usuario;
 
     @Column(name = "fecha_apertura", nullable = false)

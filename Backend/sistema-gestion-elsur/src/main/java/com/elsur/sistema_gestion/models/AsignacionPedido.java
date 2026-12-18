@@ -26,5 +26,6 @@ public class AsignacionPedido {
 
     @ManyToOne
     @JoinColumn(name = "id_empleado", nullable = false)
+    @tools.jackson.databind.annotation.JsonSerialize(using = com.elsur.sistema_gestion.models.json.ResumenPersona.DeEmpleado.class)
     private Empleado empleado;
 }
