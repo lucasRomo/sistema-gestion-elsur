@@ -50,6 +50,8 @@ public class Merma {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_usuario", nullable = true)
-    @JsonIgnoreProperties({"password", "rol"})
+    // Solo id, nombre de usuario y datos básicos de la persona (Informes y el historial de mermas
+    // muestran el nombre); antes cada merma repetía la persona con su dirección.
+    @tools.jackson.databind.annotation.JsonSerialize(using = com.elsur.sistema_gestion.models.json.ResumenPersona.DeUsuario.class)
     private Usuario usuario;    
 }
