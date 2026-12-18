@@ -33,22 +33,40 @@ const ETIQUETAS_FUENTES: Record<string, string> = {
   categorias: 'Categorías de cliente',
 };
 
+// Lo último que se cargó queda en memoria mientras dure la sesión: armar dos meses de pedidos
+// tarda varios segundos en un servidor chico, así que al volver a Informes se muestra esto al
+// instante y se actualiza por detrás. Se descarta si cambió la sesión.
+interface CacheInformes {
+  token: string | null;
+  desde: string;
+  datos: DatosInformesCargados;
+  listaProductos: any[];
+}
+let cacheInformes: CacheInformes | null = null;
+
+const tokenActual = () => localStorage.getItem('token_sesion');
+
+/** Datos de la última visita a Informes, si son de esta misma sesión. */
+export const datosInformesEnCache = (): DatosInformesCargados | null =>
+  cacheInformes && cacheInformes.token === tokenActual() ? cacheInformes.datos : null;
+
 export function useInformesData() {
+  const previo = cacheInformes && cacheInformes.token === tokenActual() ? cacheInformes : null;
   const [cargando, setCargando] = useState(false);
-  const [pedidosRaw, setPedidosRaw] = useState<any[]>([]);
-  const [movimientosCaja, setMovimientosCaja] = useState<MovimientoCaja[]>([]);
-  const [listaProductos, setListaProductos] = useState<any[]>([]);
-  const [mermasRaw, setMermasRaw] = useState<any[]>([]);
-  const [deudoresRaw, setDeudoresRaw] = useState<any[]>([]);
-  const [turnosRaw, setTurnosRaw] = useState<Turno[]>([]);
-  const [averiasRaw, setAveriasRaw] = useState<any[]>([]);
-  const [categoriasClienteRaw, setCategoriasClienteRaw] = useState<any[]>([]);
+  const [pedidosRaw, setPedidosRaw] = useState<any[]>(previo?.datos.pedidosRaw ?? []);
+  const [movimientosCaja, setMovimientosCaja] = useState<MovimientoCaja[]>(previo?.datos.movimientosCaja ?? []);
+  const [listaProductos, setListaProductos] = useState<any[]>(previo?.listaProductos ?? []);
+  const [mermasRaw, setMermasRaw] = useState<any[]>(previo?.datos.mermasRaw ?? []);
+  const [deudoresRaw, setDeudoresRaw] = useState<any[]>(previo?.datos.deudoresRaw ?? []);
+  const [turnosRaw, setTurnosRaw] = useState<Turno[]>(previo?.datos.turnosRaw ?? []);
+  const [averiasRaw, setAveriasRaw] = useState<any[]>(previo?.datos.averiasRaw ?? []);
+  const [categoriasClienteRaw, setCategoriasClienteRaw] = useState<any[]>(previo?.datos.categoriasClienteRaw ?? []);
 
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
 
   const cargaIdRef = useRef(0);
-  const coberturaDesdeRef = useRef<string | null>(null);
-  const ultimosDatosRef = useRef<DatosInformesCargados | null>(null);
+  const coberturaDesdeRef = useRef<string | null>(previo?.desde ?? null);
+  const ultimosDatosRef = useRef<DatosInformesCargados | null>(previo?.datos ?? null);
 
   const cargarDatos = useCallback(async (
     incluirProductos = false,
@@ -109,6 +127,12 @@ export function useInformesData() {
       };
       coberturaDesdeRef.current = desde;
       ultimosDatosRef.current = cargados;
+      cacheInformes = {
+        token: tokenActual(),
+        desde,
+        datos: cargados,
+        listaProductos: incluirProductos ? (productos || []) : (cacheInformes?.listaProductos ?? []),
+      };
       return cargados;
     } catch (error) {
       if (cargaIdRef.current !== miId) return null;
