@@ -4,7 +4,7 @@ import type { Proveedor } from '../../proveedores/types/Proveedor';
 
 const API_INSUMOS = `${API_BASE_URL}/insumos`;
 const API_PRODUCTOS = `${API_BASE_URL}/productos`;
-const API_PRODUCTO_INSUMO = `${API_BASE_URL}/producto-insumo/producto`;
+const API_PRODUCTO_INSUMO = `${API_BASE_URL}/producto-insumo`;
 const API_PROVEEDORES = `${API_BASE_URL}/proveedores`;
 const API_UNIDADES_MEDIDA = `${API_BASE_URL}/unidades-medida`;
 
@@ -29,28 +29,14 @@ export const useCompraInsumosData = () => {
 
   const cargarProductos = async () => {
     try {
-      const response = await apiFetch(API_PRODUCTOS);
+      // Todas las recetas en un solo pedido: antes se pedía una por producto y con un catálogo grande
+      // la pantalla quedaba cargando (175 pedidos en paralelo).
+      const [response, resRecetas] = await Promise.all([apiFetch(API_PRODUCTOS), apiFetch(API_PRODUCTO_INSUMO)]);
       if (response.ok) {
         const data = await response.json();
-        const productosActivos = data.filter((p: any) => p.estado === 'Activo');
-
-        const productosSinReceta = await Promise.all(
-          productosActivos.map(async (p: any) => {
-            const idProducto = p.idProducto ?? p.id_producto ?? p.id;
-            try {
-              const res = await apiFetch(`${API_PRODUCTO_INSUMO}/${idProducto}`);
-              if (res.ok) {
-                const receta = await res.json();
-                return (!receta || receta.length === 0) ? p : null;
-              }
-            } catch {
-              return p;
-            }
-            return null;
-          })
-        );
-
-        setProductos(productosSinReceta.filter(Boolean));
+        const recetas: any[] = resRecetas.ok ? await resRecetas.json() : [];
+        const conReceta = new Set(recetas.map((r: any) => r.id?.idProducto ?? r.producto?.idProducto));
+        setProductos(data.filter((p: any) => p.estado === 'Activo' && !conReceta.has(p.idProducto ?? p.id_producto ?? p.id)));
       }
     } catch (error) {
       console.error('Error al cargar productos:', error);
