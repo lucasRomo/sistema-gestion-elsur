@@ -87,13 +87,16 @@ export const RepositorioDigitalView: React.FC = () => {
       </div>
 
       <div className="row g-3 flex-grow-1 overflow-hidden" style={{ minHeight: 0 }}>
-        <div className="col-lg-7" style={{ alignSelf: 'flex-start' }}>
+        {/* La lista ocupa todo el alto disponible (antes la tabla se cortaba en 420 px y quedaba
+            mucho espacio vacío debajo, al lado de la vista previa). */}
+        <div className="col-lg-7 d-flex flex-column" style={{ minHeight: 0, maxHeight: '100%' }}>
   <div
-    className="card p-3 rounded-3 d-flex flex-column overflow-hidden"
+    className="card p-3 rounded-3 d-flex flex-column overflow-hidden flex-grow-1"
     style={{
       backgroundColor: cardBg,
       borderColor: cardBorder,
       color: 'inherit',
+      minHeight: 0,
       maxHeight: 'calc(100vh - 140px)',
     }}
   >
@@ -111,7 +114,7 @@ export const RepositorioDigitalView: React.FC = () => {
               inputBg={inputBg}
               cardBorder={cardBorder}
             />
-            <div className="flex-grow-1 overflow-auto">
+            <div className="flex-grow-1 d-flex flex-column" style={{ minHeight: 0 }}>
               <TablaDocumentos
                 documentos={documentosFiltrados}
                 cargando={cargando}

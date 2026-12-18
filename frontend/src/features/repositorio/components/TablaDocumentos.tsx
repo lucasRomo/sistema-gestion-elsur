@@ -29,7 +29,7 @@ export const TablaDocumentos: React.FC<Props> = ({
   return (
     <div 
       className="table-responsive rounded-3 shadow-sm font-monospace" 
-      style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}`, maxHeight: '420px', overflowY: 'auto' }}
+      style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}`, flex: '1 1 auto', minHeight: '200px', overflowY: 'auto' }}
     >
       <table 
         className="table table-borderless align-middle m-0" 
