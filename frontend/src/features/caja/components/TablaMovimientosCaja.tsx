@@ -31,7 +31,9 @@ export const TablaMovimientosCaja: React.FC<TablaMovimientosCajaProps> = ({
   const metodos = Array.from(new Set(movimientos.map((m) => m.metodoPago || 'EFECTIVO')));
   const movimientosVisibles = movimientos.filter((m) =>
     (filtroTipo === 'TODOS' || (filtroTipo === 'EGRESO') === (m.tipoMovimiento === 'EGRESO')) &&
-    (filtroMetodo === 'TODOS' || (m.metodoPago || 'EFECTIVO') === filtroMetodo));
+    (filtroMetodo === 'TODOS' || (m.metodoPago || 'EFECTIVO') === filtroMetodo))
+    // El último movimiento va arriba: el backend no asegura ningún orden.
+    .sort((a, b) => (b.idMovimiento || 0) - (a.idMovimiento || 0));
 
   const chip = (valor: typeof filtroTipo, texto: string, color: string) => {
     const activo = filtroTipo === valor;

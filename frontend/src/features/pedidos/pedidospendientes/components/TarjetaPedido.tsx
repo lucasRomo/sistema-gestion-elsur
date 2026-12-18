@@ -147,12 +147,21 @@ export const TarjetaPedido: React.FC<TarjetaPedidoProps> = ({
   const obtenerTimelineInteracciones = (): TimelineItem[] => {
     const items: TimelineItem[] = [];
 
-    const historiales = p.historiales || p.historialEstadoPedidos || [];
-    const primerHistorial = historiales.length > 0 ? historiales[0] : null;
-    const estadoInicial = primerHistorial?.estado_anterior || primerHistorial?.estadoAnterior || 'PENDIENTE';
+    // El backend no asegura el orden de estas listas.
+    const porFecha = (lista: any[], fecha: (x: any) => any) =>
+      [...lista].sort((a, b) => parseToTimestamp(fecha(a)) - parseToTimestamp(fecha(b)));
+    const fechaDePago = (x: any) => x.fechaCarga || x.fecha_carga || x.fecha;
 
-    const pagos = p.comprobantes || [];
-    const primerPago = pagos.length > 0 ? pagos[0] : null;
+    const historiales = porFecha(p.historiales || p.historialEstadoPedidos || [], (h) => h.fecha_cambio || h.fechaCambio || h.fecha);
+    // El primer registro puede ser un cambio de empleado o de ubicación: esos no dicen en qué estado nació el pedido.
+    const primerHistorial = historiales.find((h: any) => !/^(ASIGNADO|UBICACION):/.test(h.estado_anterior || h.estadoAnterior || ''));
+    const estadoInicial = primerHistorial?.estado_anterior || primerHistorial?.estadoAnterior || p.estado || 'PENDIENTE';
+
+    const pagos = porFecha(p.comprobantes || [], fechaDePago);
+    // Solo la seña va junto a la creación: un cobro posterior se muestra en su propio momento.
+    const esSenia = pagos.length > 0 &&
+      (!fechaDePago(pagos[0]) || parseToTimestamp(fechaDePago(pagos[0])) - parseToTimestamp(fechaCreacionRaw) < 60000);
+    const primerPago = esSenia ? pagos[0] : null;
     const montoPrimerPago = primerPago ? formatearMonto(Number(primerPago.montoPago ?? primerPago.monto_pago ?? 0)) : null;
 
     if (fechaCreacionRaw) {
@@ -206,7 +215,7 @@ export const TarjetaPedido: React.FC<TarjetaPedidoProps> = ({
       });
     });
 
-    const pagosPosteriores = pagos.slice(1);
+    const pagosPosteriores = esSenia ? pagos.slice(1) : pagos;
     pagosPosteriores.forEach((pago: any, idx: number) => {
       const f = pago.fechaCarga || pago.fecha_carga || pago.fecha;
       if (!f) return;
@@ -577,7 +586,9 @@ export const TarjetaPedido: React.FC<TarjetaPedidoProps> = ({
                   value={p.estado}
                   onChange={(e) => onCambioEstado(p, e.target.value)}
                 >
-                  <option value="PENDIENTE">PENDIENTE</option>
+                  {/* Sin esta opción el select mostraba PENDIENTE ya elegido y no dejaba aprobar el presupuesto. */}
+                  {p.estado === 'PRESUPUESTO' && <option value="PRESUPUESTO">PRESUPUESTO</option>}
+                  <option value="PENDIENTE">{p.estado === 'PRESUPUESTO' ? 'PENDIENTE (aprobar)' : 'PENDIENTE'}</option>
                   <option value="EN PROCESO">EN PROCESO</option>
                   <option value="FINALIZADO">FINALIZADO</option>
                   <option value="ENTREGADO">ENTREGADO ➔</option>

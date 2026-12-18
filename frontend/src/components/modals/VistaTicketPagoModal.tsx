@@ -115,7 +115,7 @@ export const VistaTicketPagoModal: React.FC<Props> = ({ pedido, movimiento, onCl
               
               {numReferencia && <small className="d-block fw-bold mt-1">{numReferencia}</small>}
               <small className="d-block">
-                Fecha: {movimiento?.fecha ? new Date(movimiento.fecha).toLocaleString('es-AR') : new Date().toLocaleString('es-AR')}
+                Fecha: {movimiento?.fecha ? new Date(movimiento.fecha).toLocaleString('es-AR', { hour12: false }) : new Date().toLocaleString('es-AR', { hour12: false })}
               </small>
             </div>
 

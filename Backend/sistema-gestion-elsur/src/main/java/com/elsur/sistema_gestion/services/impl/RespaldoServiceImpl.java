@@ -8,6 +8,7 @@ import com.elsur.sistema_gestion.repositories.RespaldoLogRepository;
 import com.elsur.sistema_gestion.services.RespaldoService;
 import com.elsur.sistema_gestion.services.SupabaseStorageService;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -55,9 +56,9 @@ public class RespaldoServiceImpl implements RespaldoService {
 
         "Insumo", "Maquina", "Producto", "ProductoInsumo",
 
-        "Turno", "Incidencia", "CompraProveedor", "DetalleCompraInsumo", "Merma",
+        "Turno", "Incidencia", "CompraProveedor", "DetalleCompraInsumo",
         "Pedido", "DetallePedido", "AsignacionPedido", "ComprobantePago", "HistorialEstadoPedido",
-        "MovimientoCaja", "MovimientoCuentaCorriente", "DocumentoDigital", "RegistroActividad"
+        "Merma", "MovimientoCaja", "MovimientoCuentaCorriente", "DocumentoDigital", "RegistroActividad"
     );
 
     @Autowired
@@ -99,6 +100,29 @@ public class RespaldoServiceImpl implements RespaldoService {
         String contrasenaVisible;
     }
 
+    // Detalles, cobros, historial, etc. se exportan cada uno en su propia tabla y al restaurar, de cada relación
+    // solo se usa el id. Copiar el pedido y el usuario completos dentro de cada fila que los nombra hacía pesar el
+    // respaldo más de 100 MB con 2.000 pedidos y reiniciaba el servidor de Render (512 MB).
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "detalles", "asignaciones", "comprobantes", "historiales", "movimientos"})
+    private abstract static class PedidoBackupMixIn {}
+
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "permisos"})
+    private abstract static class RolBackupMixIn {}
+
+    /** Para las tablas que nombran un pedido, un usuario, un empleado o un turno: va solo el id. */
+    private abstract static class SoloIdsBackupMixIn {
+        @JsonIncludeProperties("id_pedido")
+        Pedido pedido;
+        @JsonIncludeProperties("idUsuario")
+        Usuario usuario;
+        @JsonIncludeProperties("idUsuario")
+        Usuario usuarioResponsable;
+        @JsonIncludeProperties("idEmpleado")
+        Empleado empleado;
+        @JsonIncludeProperties("idTurno")
+        Turno turno;
+    }
+
     @Override
     public byte[] generarRespaldoContingente(String usuarioOperador) {
         try {
@@ -115,6 +139,12 @@ public class RespaldoServiceImpl implements RespaldoService {
             objectMapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
             objectMapper.addMixIn(Object.class, HibernateProxyMixIn.class);
             objectMapper.addMixIn(Usuario.class, UsuarioBackupMixIn.class);
+            objectMapper.addMixIn(Pedido.class, PedidoBackupMixIn.class);
+            objectMapper.addMixIn(Rol.class, RolBackupMixIn.class);
+            for (Class<?> tabla : List.of(DetallePedido.class, AsignacionPedido.class, ComprobantePago.class,
+                    HistorialEstadoPedido.class, MovimientoCaja.class, Merma.class, RegistroActividad.class, Turno.class)) {
+                objectMapper.addMixIn(tabla, SoloIdsBackupMixIn.class);
+            }
 
             // Antes se cargaban TODAS las tablas a la vez, se armaba un texto JSON con sangrías y
             // se copiaba a bytes (tres copias de la base en memoria): en Render (512 MB) eso hacía

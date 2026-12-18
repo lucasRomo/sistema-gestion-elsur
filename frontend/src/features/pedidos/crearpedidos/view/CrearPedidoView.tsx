@@ -136,6 +136,7 @@ export const CrearPedidoView: React.FC = () => {
 
   const ejecutarGuardadoFinal = async () => {
     if (!payloadTemporal || guardando) return;
+    const esPresupuesto = payloadTemporal.pedido.estado === 'PRESUPUESTO';
     setGuardando(true);
     setConfirmarGuardado(false);
 
@@ -153,8 +154,8 @@ export const CrearPedidoView: React.FC = () => {
         } else {
           setSuceso({
             show: true,
-            titulo: "¡Pedido Guardado!",
-            mensaje: "Se ha creado el pedido exitosamente.",
+            titulo: esPresupuesto ? "¡Presupuesto Guardado!" : "¡Pedido Guardado!",
+            mensaje: esPresupuesto ? "Se ha guardado el presupuesto exitosamente." : "Se ha creado el pedido exitosamente.",
             tipo: "exito"
           });
         }
@@ -233,7 +234,9 @@ export const CrearPedidoView: React.FC = () => {
         <p className="small text-muted">
           {fileTemporal 
             ? `¿Está listo para finalizar el Pedido con el comprobante "${fileTemporal.name}" adjunto?` 
-            : '¿Está listo para finalizar el Pedido?'}
+            : payloadTemporal?.pedido.estado === 'PRESUPUESTO'
+              ? '¿Está listo para guardar el Presupuesto?'
+              : '¿Está listo para finalizar el Pedido?'}
         </p>
         <div className="d-flex gap-2 justify-content-center mt-3">
           <button

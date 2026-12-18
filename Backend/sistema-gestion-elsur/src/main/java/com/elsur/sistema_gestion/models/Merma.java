@@ -24,6 +24,7 @@ public class Merma {
 
     @ManyToOne(optional = true)
     @JoinColumn(name = "id_pedido", nullable = true)
+    @JsonIgnoreProperties({"detalles", "asignaciones", "comprobantes", "historiales", "movimientos"})
     private Pedido pedido;
 
     @ManyToOne(fetch = FetchType.EAGER)
