@@ -28,6 +28,7 @@ public class HistorialEstadoPedido {
 
     @ManyToOne
     @JoinColumn(name = "id_usuario_responsable", nullable = false)
+    @tools.jackson.databind.annotation.JsonSerialize(using = com.elsur.sistema_gestion.models.json.ResumenPersona.DeUsuario.class)
     private Usuario usuarioResponsable;
 
     @Column(columnDefinition = "TEXT")
