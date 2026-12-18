@@ -22,7 +22,7 @@ public class ComprobantePago {
 
     @ManyToOne
     @JoinColumn(name = "id_pedido", nullable = false)
-    @JsonIgnoreProperties("comprobantes")
+    @JsonIgnoreProperties({"detalles", "asignaciones", "comprobantes", "historiales", "movimientos"})
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
     private Pedido pedido;

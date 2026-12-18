@@ -1,5 +1,6 @@
 package com.elsur.sistema_gestion.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -17,6 +18,7 @@ public class Turno {
 
     @ManyToOne
     @JoinColumn(name = "id_usuario")
+    @JsonIgnoreProperties("rol")
     private Usuario usuario;
 
     @Column(name = "fecha_apertura", nullable = false)

@@ -99,7 +99,7 @@ export const ModalCerrarTurno: React.FC<ModalCerrarTurnoProps> = ({
   if (showExitoModal) {
     const resumenDiferencia = diferenciaFinal === 0 
       ? 'Caja Balanceada Registrada Correctamente sin Diferencias'
-      : `Se ha Registrado el Monto Junto a Razon de Diferencia Correctamente, Total Ingresado: $${Math.abs(diferenciaFinal).toLocaleString('es-AR')} (${diferenciaFinal < 0 ? 'Faltan Ingresos' : 'Sobran Ingresos'})`;
+      : `Se registró el monto contado y el motivo de la diferencia: ${diferenciaFinal < 0 ? 'faltante' : 'sobrante'} de $${Math.abs(diferenciaFinal).toLocaleString('es-AR')}.`;
 
     return (
       <SuccesModal

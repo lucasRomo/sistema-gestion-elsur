@@ -41,11 +41,13 @@ public class MovimientoCaja {
     @JoinColumn(name = "id_usuario", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
+    @JsonIgnoreProperties("rol") // sin esto cada fila repite el rol con todos sus permisos
     private Usuario usuario;
 
     @ManyToOne
     @JoinColumn(name = "id_pedido", nullable = true)
-    @JsonIgnoreProperties("movimientos")
+    // El pedido va resumido (completo pesaba ~10 KB por movimiento). Las asignaciones quedan: Informes las usa para el rendimiento por empleado.
+    @JsonIgnoreProperties({"detalles", "comprobantes", "historiales", "movimientos"})
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Pedido pedido;

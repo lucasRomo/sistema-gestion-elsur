@@ -1,5 +1,6 @@
 package com.elsur.sistema_gestion.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -24,10 +25,12 @@ public class HistorialEstadoPedido {
 
     @ManyToOne
     @JoinColumn(name = "id_pedido", nullable = false)
+    @JsonIgnoreProperties({"detalles", "asignaciones", "comprobantes", "historiales", "movimientos"})
     private Pedido pedido;
 
     @ManyToOne
     @JoinColumn(name = "id_usuario_responsable", nullable = false)
+    @JsonIgnoreProperties("rol")
     private Usuario usuarioResponsable;
 
     @Column(columnDefinition = "TEXT")
