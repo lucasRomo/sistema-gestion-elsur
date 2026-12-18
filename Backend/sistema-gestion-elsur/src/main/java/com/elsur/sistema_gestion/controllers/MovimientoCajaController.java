@@ -48,11 +48,15 @@ public class MovimientoCajaController {
         return ResponseEntity.ok(movimientoCajaService.calcularTotalesDelDia());
     }
 
+    // Con "desde" (solo lo usa Informes) se devuelve la versión liviana: ver InformeDatosService.
     @GetMapping
-    public ResponseEntity<List<MovimientoCaja>> obtenerTodos(
+    public ResponseEntity<List<?>> obtenerTodos(
             @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate desde) {
-        return ResponseEntity.ok(desde != null ? movimientoCajaService.obtenerDesde(desde) : movimientoCajaService.obtenerTodos());
+        return ResponseEntity.ok(desde != null ? informeDatosService.movimientosDesde(desde) : movimientoCajaService.obtenerTodos());
     }
+
+    @Autowired
+    private com.elsur.sistema_gestion.services.InformeDatosService informeDatosService;
 
     @GetMapping("/desglose-arqueo")
     public ResponseEntity<Map<String, Double>> obtenerDesgloseArqueo() {
