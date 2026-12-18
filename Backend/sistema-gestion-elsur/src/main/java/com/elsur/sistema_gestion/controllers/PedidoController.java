@@ -33,10 +33,14 @@ public class PedidoController {
 
     // Informes pide solo desde la fecha que necesita: traer todos los pedidos de la historia en
     // cada apertura se iba a volver cada vez más lento a medida que crece la base.
+    // Con "desde" (solo lo usa Informes) se devuelve la versión liviana: ver InformeDatosService.
     @GetMapping
-    public List<Pedido> listar(@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate desde) {
-        return desde != null ? pedidoService.listarCreadosDesde(desde) : pedidoService.listarTodos();
+    public List<?> listar(@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate desde) {
+        return desde != null ? informeDatosService.pedidosDesde(desde) : pedidoService.listarTodos();
     }
+
+    @Autowired
+    private com.elsur.sistema_gestion.services.InformeDatosService informeDatosService;
 
     @GetMapping("/activos")
     public List<Pedido> listarActivos() {
