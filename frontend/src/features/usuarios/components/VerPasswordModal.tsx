@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTheme } from '../../../Context/ThemeContext';
 import { obtenerPasswordReal, restablecerPassword } from '../services/usuarioService';
+import { ES_DEMO } from '../../../config/demo';
 
 interface VerPasswordModalProps {
   usuario: any;
@@ -134,7 +135,7 @@ export const VerPasswordModal: React.FC<VerPasswordModalProps> = ({ usuario, onC
                   type="password"
                   className="form-control font-monospace mb-2"
                   style={{ backgroundColor: inputBg, color: modalText, border: `1px solid ${modalBorder}` }}
-                  placeholder="Tu contraseña"
+                  placeholder={ES_DEMO ? "En la demo sirve cualquier contraseña" : "Tu contraseña"}
                   value={passwordAdmin}
                   onChange={(e) => setPasswordAdmin(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && confirmarVer()}
@@ -194,7 +195,7 @@ export const VerPasswordModal: React.FC<VerPasswordModalProps> = ({ usuario, onC
                   type="password"
                   className="form-control font-monospace mb-2"
                   style={{ backgroundColor: inputBg, color: modalText, border: `1px solid ${modalBorder}` }}
-                  placeholder="Tu contraseña (para confirmar)"
+                  placeholder={ES_DEMO ? "En la demo sirve cualquier contraseña" : "Tu contraseña (para confirmar)"}
                   value={passwordAdmin}
                   onChange={(e) => setPasswordAdmin(e.target.value)}
                   autoFocus

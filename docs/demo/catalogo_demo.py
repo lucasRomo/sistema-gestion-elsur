@@ -16,16 +16,19 @@ USUARIOS = [
     ('julieta.rios', 'Julieta', 'Ríos', '41555436', 'Operario de taller', 'Activo', '2023-04-10', 840000, 2),
     ('franco.medina', 'Franco', 'Medina', '36555549', 'Operario de ploteo', 'Activo', '2023-11-20', 880000, 2),
     ('agustina.paz', 'Agustina', 'Paz', '42555651', 'Operario de mostrador', 'Activo', '2025-02-03', 810000, 2),
-    ('brenda.acosta', 'Brenda', 'Acosta', '39555762', 'Operario de mostrador', 'Inactivo', '2021-05-17', 700000, 2),
+    ('brenda.acosta', 'Brenda', 'Acosta', '39555762', 'Operario de mostrador', 'Desactivado', '2021-05-17', 700000, 2),
     ('ezequiel.toledo', 'Ezequiel', 'Toledo', '43555873', 'Operario de mostrador', 'Pendiente', '2026-12-01', 780000, 2),
 ]
 
-ROLES = [(1, 'ADMIN'), (2, 'OPERARIO'), (3, 'GERENTE'), (4, 'CAJERO')]
+# El 5 es un perfil personalizado que quedó sin usuario (a Camila se le personalizaron los permisos y después
+# se la volvió a pasar a CAJERO): así "Perfiles huérfanos" de la Matriz de permisos tiene algo para mostrar.
+ROLES = [(1, 'ADMIN'), (2, 'OPERARIO'), (3, 'GERENTE'), (4, 'CAJERO'), (5, 'PERFIL_CAMILA.DUARTE')]
 PERMISOS_ROL = {
     1: range(1, 18),
     2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17],
     3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17],
     4: [1, 2, 3, 4, 5, 10, 16],
+    5: [1, 2, 3, 4, 5, 6, 10, 16],
 }
 
 CATEGORIAS_CLIENTE = [(1, 10, 'Estudiante'), (2, 15, 'Docente'), (3, 5, 'Judicial'), (4, 20, 'Mayorista'),
@@ -53,7 +56,7 @@ CLIENTES = [
     ('Morena', 'Quiroga', '46555117', None, 'estudiante', 0, 2, 'Activo'),
     ('Santino', 'Luna', '45555118', None, 'estudiante', 0, 2, 'Activo'),
     ('Delfina', 'Navarro', '42555119', None, 'estudiante', 0, 2, 'Activo'),
-    ('Ramiro', 'Cáceres', '40555120', None, 'estudiante', 0, 2, 'Inactivo'),
+    ('Ramiro', 'Cáceres', '40555120', None, 'estudiante', 0, 2, 'Desactivado'),
     ('Silvina', 'Bustos', '27555121', None, 'docente', 80000, 4, 'Activo'),
     ('Horacio', 'Méndez', '22555122', None, 'docente', 50000, 3, 'Activo'),
     ('Patricia', 'Rolón', '25555123', None, 'docente', 0, 3, 'Activo'),
@@ -88,11 +91,11 @@ CLIENTES = [
     ('Emiliano', 'Frías', '34555152', None, 'particular', 0, 2, 'Activo'),
     ('Paula', 'Noriega', '35555153', None, 'particular', 30000, 2, 'Activo'),
     ('Iván', 'Cardozo', '37555154', None, 'particular', 0, 2, 'Activo'),
-    ('Teresa', 'Maidana', '17555155', None, 'particular', 0, 1, 'Inactivo'),
+    ('Teresa', 'Maidana', '17555155', None, 'particular', 0, 1, 'Desactivado'),
     ('Cristian', 'Blanco', '32555156', None, 'particular', 0, 2, 'Activo'),
     ('Noelia', 'Segovia', '33555157', None, 'particular', 0, 2, 'Activo'),
-    ('Rodrigo', 'Paredes', '30-70555158-1', 'Imprenta Paredes Hnos.', 'mayorista', 90000, 1, 'Inactivo'),
-    ('Alejandra', 'Nieto', '30-70555159-2', 'Viajes Nieto', 'empresa', 80000, 1, 'Inactivo'),
+    ('Rodrigo', 'Paredes', '30-70555158-1', 'Imprenta Paredes Hnos.', 'mayorista', 90000, 1, 'Desactivado'),
+    ('Alejandra', 'Nieto', '30-70555159-2', 'Viajes Nieto', 'empresa', 80000, 1, 'Desactivado'),
 ]
 
 CALLES = ['Bv. Gálvez', 'San Martín', 'Rivadavia', 'Bv. Pellegrini', 'Av. Freyre', 'Urquiza', 'Mendoza', '25 de Mayo',
@@ -118,7 +121,7 @@ PROVEEDORES = [
     ('Vinilos del Paraná', 'Federico Luján', 'hola@vinilosparana.test', 5, 'Activo'),
     ('Mantenimiento Gráfico SF', 'Osvaldo Brites', 'service@graficosf.test', 6, 'Activo'),
     ('Papeles Especiales Duarte', 'Nora Duarte', 'nora@papelesespeciales.test', 1, 'Activo'),
-    ('Tintas Económicas', 'Luis Moreno', 'luis@tintaseco.test', 2, 'Inactivo'),
+    ('Tintas Económicas', 'Luis Moreno', 'luis@tintaseco.test', 2, 'Desactivado'),
 ]
 
 UNIDADES = ['Hoja', 'Resma', 'Unidad', 'Caja', 'Cartucho', 'Paquete', 'Metro', 'Rollo', 'Bolsa']
@@ -155,7 +158,7 @@ INSUMOS = [
     (29, 'Sobre papel madera A4', 10400, 450, 4, 100, 50, 10, 6, 3, 'Activo'),
     (30, 'Papel obra A4 90 g', 12700, 3900, 7, 1000, 500, 6, 2, 1, 'Activo'),
     (31, 'Imán para publicidad', 19500, 84, 1, 40, 50, 9, 9, 3, 'Activo'),
-    (32, 'Papel carbónico', 6400, 12, 0, 0, 100, 10, 6, 1, 'Inactivo'),
+    (32, 'Papel carbónico', 6400, 12, 0, 0, 100, 10, 6, 1, 'Desactivado'),
 ]
 
 MAQUINAS = [
@@ -327,7 +330,7 @@ CLIENTES += [
     ('Nahuel', 'Ramos', '44555168', None, 'estudiante', 0, 2, 'Activo'),
     ('Sol', 'Medina', '45555169', None, 'estudiante', 10000, 2, 'Activo'),
     ('Emma', 'Sandoval', '46555170', None, 'estudiante', 0, 2, 'Activo'),
-    ('Gonzalo', 'Paz', '41555171', None, 'estudiante', 0, 1, 'Inactivo'),
+    ('Gonzalo', 'Paz', '41555171', None, 'estudiante', 0, 1, 'Desactivado'),
     ('Mónica', 'Leguizamón', '23555172', None, 'docente', 60000, 3, 'Activo'),
     ('Ricardo', 'Fontana', '21555173', None, 'docente', 0, 2, 'Activo'),
     ('Lorena', 'Bazán', '28555174', None, 'docente', 45000, 2, 'Activo'),
@@ -368,7 +371,7 @@ PROVEEDORES += [
     ('Servicio Técnico Ricoh Litoral', 'Julio Benavídez', 'service@ricohlitoral.test', 6, 'Activo'),
     ('Insumos Plotter Paraná', 'Ricardo Gil', 'ricardo@plotterparana.test', 5, 'Activo'),
     ('Tintas Recargables Santa Fe', 'Mirta Leiva', 'mirta@tintasrecarga.test', 2, 'Activo'),
-    ('Mayorista Escolar Sur', 'Inés Carrizo', 'ines@escolarsur.test', 4, 'Inactivo'),
+    ('Mayorista Escolar Sur', 'Inés Carrizo', 'ines@escolarsur.test', 4, 'Desactivado'),
 ]
 
 UNIDADES += ['Botella', 'Mililitro']          # 10 y 11
@@ -413,8 +416,8 @@ INSUMOS += [
     (70, 'Tarjeta PVC blanca', 26000, 190, 1, 50, 100, 21, 4, 3, 'Activo'),
     (71, 'Ganchos para carpeta', 4200, 600, 3, 200, 100, 10, 4, 3, 'Activo'),
     (72, 'Sobre oficio blanco', 9800, 520, 2, 100, 250, 10, 4, 3, 'Activo'),
-    (73, 'Papel calco A4', 7200, 0, 0, 0, 100, 10, 6, 1, 'Inactivo'),
-    (74, 'Lámina para retroproyector', 15000, 40, 0, 0, 100, 14, 6, 1, 'Inactivo'),
+    (73, 'Papel calco A4', 7200, 0, 0, 0, 100, 10, 6, 1, 'Desactivado'),
+    (74, 'Lámina para retroproyector', 15000, 40, 0, 0, 100, 14, 6, 1, 'Desactivado'),
 ]
 
 MAQUINAS += [

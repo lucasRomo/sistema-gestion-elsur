@@ -29,8 +29,8 @@ public class DemoController {
 
     /** perfil elegido en la pantalla de entrada → cuenta de prueba y rol que tiene que tener. */
     private static final Map<String, String[]> CUENTAS = Map.of(
-            "duenio", new String[]{"dueno.demo", "ADMIN"},
-            "empleado", new String[]{"operario.demo", "OPERARIO"});
+            "duenio", new String[]{"dueno.demo", "ADMIN", "1"},
+            "empleado", new String[]{"operario.demo", "OPERARIO", "2"});
 
     private final UsuarioRepository usuarioRepository;
     private final EmpleadoRepository empleadoRepository;
@@ -52,7 +52,9 @@ public class DemoController {
         if (cuenta == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Perfil de demo desconocido.");
         }
+        // Si un visitante le cambió el nombre de usuario a la cuenta, se la busca por su id.
         Usuario usuario = usuarioRepository.findByNombreUsuario(cuenta[0])
+                .or(() -> usuarioRepository.findById(Integer.valueOf(cuenta[2])))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                         "La demo se está preparando. Probá de nuevo en un minuto."));
 

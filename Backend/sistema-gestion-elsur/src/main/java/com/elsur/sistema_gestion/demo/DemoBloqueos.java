@@ -14,21 +14,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * En la DEMO pública se bloquean las acciones que romperían la demo para el siguiente visitante:
- * restaurar o borrar respaldos, tocar contraseñas y cuentas, y cambiar los permisos del Dueño.
+ * En la DEMO pública todo se puede usar (contraseñas, usuarios, respaldos...): los datos vuelven a
+ * cargarse en cada arranque (demo/datos.sql). Solo se protegen los permisos del rol Dueño, porque
+ * si un visitante se los saca, la cuenta del Dueño se queda sin módulos hasta el próximo arranque.
  */
 @Component
 @Profile("demo")
 public class DemoBloqueos extends OncePerRequestFilter {
 
     private static final List<String[]> BLOQUEADOS = List.of(
-            new String[]{"POST", "/api/respaldos/restaurar"},
-            new String[]{"DELETE", "/api/respaldos/*"},
-            new String[]{"PUT", "/api/usuarios/*/password"},
-            new String[]{"PUT", "/api/usuarios/*/username"},
-            new String[]{"PUT", "/api/usuarios/*/email"},
-            new String[]{"POST", "/api/usuarios/*/password-real"},
-            new String[]{"POST", "/api/usuarios/*/password-reset"},
             // rol 1 = ADMIN (Dueño) en los datos de prueba
             new String[]{"POST", "/api/permisos/rol/1/actualizar"},
             new String[]{"DELETE", "/api/permisos/roles/1"});

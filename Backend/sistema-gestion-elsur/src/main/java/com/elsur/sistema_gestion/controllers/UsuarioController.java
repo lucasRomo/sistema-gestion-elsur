@@ -32,6 +32,11 @@ import java.util.Optional;
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
 
+    // Solo en la demo pública (perfil demo) vale true: ver o restablecer contraseñas no pide la clave
+    // real del administrador, porque en la demo se entra sin contraseña.
+    @org.springframework.beans.factory.annotation.Value("${app.demo.cualquier-clave-admin:false}")
+    private boolean demoCualquierClaveAdmin;
+
     @Autowired
     private UsuarioService usuarioService;
 
@@ -203,7 +208,7 @@ public class UsuarioController {
         Usuario admin = usuarioService.buscarPorNombreUsuario(authentication.getName())
                 .orElseThrow(() -> new CredencialesInvalidasException("Credenciales incorrectas"));
 
-        if (!passwordEncoder.matches(dto.getPasswordAdmin(), admin.getPassword())) {
+        if (!demoCualquierClaveAdmin && !passwordEncoder.matches(dto.getPasswordAdmin(), admin.getPassword())) {
             throw new CredencialesInvalidasException("Credenciales incorrectas");
         }
 
@@ -248,7 +253,7 @@ public class UsuarioController {
         Usuario admin = usuarioService.buscarPorNombreUsuario(authentication.getName())
                 .orElseThrow(() -> new CredencialesInvalidasException("Credenciales incorrectas"));
 
-        if (!passwordEncoder.matches(dto.getPasswordAdmin(), admin.getPassword())) {
+        if (!demoCualquierClaveAdmin && !passwordEncoder.matches(dto.getPasswordAdmin(), admin.getPassword())) {
             throw new CredencialesInvalidasException("Credenciales incorrectas");
         }
 

@@ -66,15 +66,31 @@ def archivo_documento(n):
     return f'demo_apunte_{n + 1:02d}.pdf' if tipo == 'apunte' else f'demo_libro_{n + 1 - len(APUNTES):02d}.pdf'
 
 
+def paginas_documento(n):
+    """Páginas del PDF de demo del documento n (si el archivo no está, 4)."""
+    try:
+        from pypdf import PdfReader
+        return len(PdfReader(os.path.join(DEMO, 'archivos', 'archivos-pedidos', archivo_documento(n))).pages)
+    except Exception:
+        return 4
+
+
+# Cada apunte o libro se fotocopia: su receta es una hoja A4 por página (insumo 1) y usa la
+# fotocopiadora 1, así al entregar un pedido se descuenta el papel según las páginas.
 for n, ((titulo, autor, area, precio, _), tipo) in enumerate(DOCUMENTOS):
+    receta = {1: paginas_documento(n)}
+    stock_suelto = 999 - R.randint(5, 160)
     if tipo == 'apunte':
-        PRODUCTOS.append((pid_documento(n), f'Apunte: {titulo}', precio, 999 - R.randint(5, 160), False, 4, None, {}, (1, 2),
+        PRODUCTOS.append((pid_documento(n), f'Apunte: {titulo}', precio, stock_suelto, True, 4, 1, receta, (1, 2),
                           ['estudiante'] * 1 + (['docente'] if n % 3 == 0 else [])))
     else:
-        PRODUCTOS.append((pid_documento(n), f'Libro: {titulo}', precio, 999 - R.randint(5, 160), False, 9, None, {}, (1, 2),
+        PRODUCTOS.append((pid_documento(n), f'Libro: {titulo}', precio, stock_suelto, True, 9, 1, receta, (1, 2),
                           ['estudiante', 'docente'] if n % 2 else ['estudiante']))
 PRODUCTOS.sort()
 PROD = {p[0]: p for p in PRODUCTOS}
+# Productos de apuntes y libros: su receta (papel por página) se agregó después de armar el guion, así que
+# la simulación los sigue tratando como antes para no mover los números de pedido que usa el guion.
+PIDS_DOCUMENTO = {pid_documento(n) for n in range(len(DOCUMENTOS))}
 AUMENTOS = [(-98, 1.10), (-44, 1.08)]
 
 
@@ -181,7 +197,7 @@ class Pedido:
             self.ubic, self.ahora = lugar, t
 
     def merma(self, t):
-        insumos = [(i, pid) for pid, _, _ in self.items for i in PROD[pid][7] if i not in (4, 5, 20, 21)]
+        insumos = [(i, pid) for pid, _, _ in self.items for i in PROD[pid][7] if i not in (4, 5, 20, 21) and pid not in PIDS_DOCUMENTO]
         if self._ok(t) and insumos:
             i, pid = R.choice(insumos)
             self.mermas.append((t, R.randint(1, 3) if PROD[pid][7][i] <= 1 and i != 1 else R.randint(2, 18), R.choice(MERMAS), i, pid, self.emp))
@@ -238,7 +254,7 @@ CLIENTE_LIMITE = {1: 0}
 for n, c in enumerate(CLIENTES):
     CLIENTE_PERFIL[n + 2], CLIENTE_LIMITE[n + 2] = c[4], c[5]
 PESOS = [(n + 2, c[6]) for n, c in enumerate(CLIENTES)]
-INACTIVOS = {n + 2 for n, c in enumerate(CLIENTES) if c[7] == 'Inactivo'}
+INACTIVOS = {n + 2 for n, c in enumerate(CLIENTES) if c[7] == 'Desactivado'}
 
 
 def observacion(items):
@@ -508,6 +524,18 @@ for cli in [c for c in cc if c not in (6, 7)]:
     if s > CLIENTE_LIMITE[cli] * .75 or (s > 0 and R.random() < .22):
         cc_general(cli, dt(-R.randint(2, 9), R.randint(9, 18), R.randint(0, 59)), round(s * R.choice([.5, .6, 1]), 2))
 
+# Un cliente queda con la cuenta corriente justo en el límite (saldo en rojo en Clientes): el que más
+# cerca del tope esté, fuera del guion. Su límite se baja a un número redondo apenas por debajo de lo que
+# debe y la diferencia la pagó a cuenta. (Sin usar R, para no mover los pedidos del guion.)
+LIMITE_FINAL = dict(CLIENTE_LIMITE)
+AL_LIMITE = max((c for c in cc if c not in (6, 7) and c not in DEL_GUION and c not in INACTIVOS
+                 and CLIENTE_LIMITE[c] > 0 and saldo_cc(c, HOY) >= 10000),
+                key=lambda c: (saldo_cc(c, HOY) / CLIENTE_LIMITE[c], c))
+_debe = saldo_cc(AL_LIMITE, HOY)
+LIMITE_FINAL[AL_LIMITE] = int(_debe // 5000) * 5000
+if _debe > LIMITE_FINAL[AL_LIMITE]:
+    cc_general(AL_LIMITE, dt(-2, 10, 5), round(_debe - LIMITE_FINAL[AL_LIMITE], 2))
+
 # Los pedidos que siguen abiertos no pueden arrastrar una entrega prometida muy vieja
 abiertos = [p for p in pedidos if p.estado in ('PENDIENTE', 'EN PROCESO', 'PAUSADO')]
 armados = {id(p) for _, p in ESCENAS}
@@ -580,7 +608,7 @@ for n in range(150):
     tipo = R.choice(['stock', 'stock', 'minimo', 'limite', 'contacto', 'telefono', 'suelto', 'suelto', 'calle', 'prov', 'email'])
     u = R.choice([1, 4, 4, 2, 9])
     if tipo == 'stock':
-        p = R.choice([x for x in PRODUCTOS if not x[4]])
+        p = R.choice([x for x in PRODUCTOS if not x[4] or x[0] in PIDS_DOCUMENTO])
         a = R.randint(2, 30)
         registro.append((t, u, 'Producto', 'stock', p[0], a, a + R.choice([10, 20, 24, 50])))
     elif tipo == 'suelto':
@@ -599,10 +627,10 @@ for n in range(150):
                'telefono': ('Persona', 'telefono', f'342555{R.randint(1000, 4999)}', f'342555{c:04d}'),
                'calle': ('Direccion', 'calle', R.choice(CALLES), R.choice(CALLES)), 'email': ('Persona', 'email', '', 'contacto@correo.test')}[tipo]
         registro.append((t, u, col[0], col[1], c, col[2], col[3]))
-registro += [(dt(-60, 10), 1, 'Cliente', 'estado', 21, 'Activo', 'Inactivo'), (dt(-58, 11), 1, 'Cliente', 'estado', 56, 'Activo', 'Inactivo'),
-             (dt(-66, 12), 1, 'Cliente', 'estado', 59, 'Activo', 'Inactivo'), (dt(-35, 9), 1, 'Usuario', 'estado', 10, 'Activo', 'Inactivo'),
+registro += [(dt(-60, 10), 1, 'Cliente', 'estado', 21, 'Activo', 'Desactivado'), (dt(-58, 11), 1, 'Cliente', 'estado', 56, 'Activo', 'Desactivado'),
+             (dt(-66, 12), 1, 'Cliente', 'estado', 59, 'Activo', 'Desactivado'), (dt(-35, 9), 1, 'Usuario', 'estado', 10, 'Activo', 'Desactivado'),
              (dt(-120, 9), 1, 'Usuario', 'estado', 9, 'Pendiente', 'Activo'), (dt(-44, 9), 1, 'Usuario', 'salario', 6, '790000.00', '860000.00'),
-             (dt(-44, 9, 4), 1, 'Usuario', 'salario', 7, '770000.00', '840000.00'), (dt(-30, 10), 1, 'Proveedor', 'estado', 15, 'Activo', 'Inactivo'),
+             (dt(-44, 9, 4), 1, 'Usuario', 'salario', 7, '770000.00', '840000.00'), (dt(-30, 10), 1, 'Proveedor', 'estado', 15, 'Activo', 'Desactivado'),
              (dt(-1, 8, 59), 4, 'Maquina', 'estado', 4, 'OPERATIVA', 'FUERA DE SERVICIO'), (dt(-2, 10, 31), 4, 'Maquina', 'estado', 7, 'FUERA DE SERVICIO', 'MANTENIMIENTO')]
 registro = sorted(x for x in registro if str(x[5]) != str(x[6]) and x[0] < HOY)
 
@@ -663,7 +691,7 @@ for a in AREAS:
 F['categoria_cliente'] = [(i, d, n) for i, d, n in CATEGORIAS_CLIENTE]
 F['categoria_producto'] = [(n + 1, c) for n, c in enumerate(CATEGORIAS_PRODUCTO)]
 F['institucion'] = INSTITUCIONES
-F['maquina'] = [(i, True, e, n) for i, e, n in MAQUINAS]
+F['maquina'] = [(i, e == 'OPERATIVA', e, n) for i, e, n in MAQUINAS]  # disponible solo si está operativa
 F['rol'] = ROLES
 F['rol_permiso'] = [(p, r) for r, ps in PERMISOS_ROL.items() for p in ps]
 F['permiso'] = list(enumerate(['Panel Principal', 'Crear Pedido', 'Pedidos Pendientes', 'Historial de Pedidos', 'Caja', 'Repositorio Digital',
@@ -700,13 +728,25 @@ for n, c in enumerate(CLIENTES):
     empresa = c[3] is not None
     F['persona'].append((base + n, c[1], mail(c[0], c[1]), c[0], c[2], f'3425551{n + 100:03d}', direccion(), 2 if empresa else 1, 2 if empresa else 1))
     saldo = round(saldo_cc(n + 2, HOY - timedelta(seconds=1)), 2)
-    F['cliente'].append((n + 2, 'Cuenta corriente' if c[5] else 'Contado', c[7], c[5], f'{c[0]} {c[1]}'[:30], c[3] or f'{c[0]} {c[1]}', saldo, base + n))
+    F['cliente'].append((n + 2, 'Cuenta corriente' if c[5] else 'Contado', c[7], LIMITE_FINAL[n + 2], f'{c[0]} {c[1]}'[:30], c[3] or f'{c[0]} {c[1]}', saldo, base + n))
 for n, p in enumerate(PROVEEDORES):
     F['proveedor'].append((n + 1, p[1], p[2], p[4], p[0], direccion(), p[3]))
 for i in INSUMOS:
     F['insumo'].append((i[0], i[10], i[6], i[1], i[2], i[3], i[4], i[5], i[7], i[8], i[9]))
+# Dos productos dados de baja (para que el filtro "Desactivado" de Productos muestre algo): los que
+# menos se vendieron en los últimos 60 días, sin pedidos abiertos y que no son apuntes ni libros.
+_ventas = defaultdict(int)
+_en_cola = set()
+for _p in pedidos:
+    for _pid, _c, _ in _p.items:
+        if _p.t >= HOY - timedelta(days=60):
+            _ventas[_pid] += 1
+        if _p.estado in ('PENDIENTE', 'EN PROCESO', 'PAUSADO', 'PRESUPUESTO', 'FINALIZADO'):
+            _en_cola.add(_pid)
+PROD_DESACTIVADOS = set(sorted((p[0] for p in PRODUCTOS if p[0] not in PIDS_DOCUMENTO and p[0] not in _en_cola),
+                               key=lambda pid: (_ventas[pid], pid))[:2])
 for p in PRODUCTOS:
-    F['producto'].append((p[0], 'Activo', p[1], p[2], p[3], p[4], p[5], p[6]))
+    F['producto'].append((p[0], 'Desactivado' if p[0] in PROD_DESACTIVADOS else 'Activo', p[1], p[2], p[3], p[4], p[5], p[6]))
     for ins, cant in p[7].items():
         F['producto_insumo'].append((cant, ins, p[0]))
 def paginas(ruta):
@@ -941,6 +981,8 @@ for p in vivos:
             consumo[i] += q * c
 print('insumos que no alcanzan para la cola:', [(i[1], i[3], consumo[i[0]]) for i in INSUMOS if consumo[i[0]] > i[3]])
 deben = [(c[5], c[3], c[6]) for c in F['cliente'] if c[6] > 0]
+print('productos desactivados:', [(pid, PROD[pid][1], _ventas[pid]) for pid in PROD_DESACTIVADOS])
+print('cliente al límite:', AL_LIMITE, saldo_cc(AL_LIMITE, HOY), LIMITE_FINAL[AL_LIMITE], 'antes', CLIENTE_LIMITE[AL_LIMITE])
 print('deudores', len(deben), 'sobre el límite', [d for d in deben if d[2] > d[1]], 'negativos', [c for c in F['cliente'] if c[6] < 0])
 print('eventos por pedido (no rápidos):', round(sum(len(p.hist) + len(p.pagos) + len(p.mermas) for p in pedidos if not p.rapida) / sum(not p.rapida for p in pedidos), 1),
       ' sin historial:', sum(not p.hist for p in pedidos))
