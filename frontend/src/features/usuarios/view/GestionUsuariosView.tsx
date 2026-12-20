@@ -14,6 +14,7 @@ import { SkeletonFilasTabla } from '../../../components/common/SkeletonCarga';
 import { ThOrdenable } from '../../../components/common/ThOrdenable';
 import { useOrdenTabla } from '../../../hook/useOrdenTabla';
 import { formatearMonto, normalizarTexto } from '../../../utils/formato';
+import { coincideEstado } from '../../../utils/estado';
 
 export const GestionUsuariosView: React.FC = () => {
   const { theme } = useTheme();
@@ -59,8 +60,8 @@ export const GestionUsuariosView: React.FC = () => {
                           normalizarTexto(u.persona?.nombre).includes(busqueda) ||
                           normalizarTexto(u.persona?.apellido).includes(busqueda);
 
-    const coincideEstado = filtroEstado === 'Sin Filtro' || estadoMostrar(u) === filtroEstado;
-    return coincideTexto && coincideEstado;
+    const pasaEstado = filtroEstado === 'Sin Filtro' || coincideEstado(estadoMostrar(u), filtroEstado);
+    return coincideTexto && pasaEstado;
   });
   const { ordenados: usuariosOrdenados, orden, alternar } = useOrdenTabla(usuariosFiltrados, {
     id: (u) => u.idUsuario ?? 0,

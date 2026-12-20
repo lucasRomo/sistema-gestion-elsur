@@ -65,8 +65,7 @@ export const ModalConsultarArqueo: React.FC<ModalConsultarArqueoProps> = ({
                 <div className="col-md-6">
                   <div className="p-3 rounded-3" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}>
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="fw-bold text-success fs-5">💵 Efectivo en Caja</span>
-                      <i className="bi bi-cash-stack fs-4 text-success"></i>
+                      <span className="fw-bold text-success fs-5">Efectivo en Caja</span>
                     </div>
                     <hr className="my-2" style={{ color: cardBorder }} />
 
@@ -93,7 +92,7 @@ export const ModalConsultarArqueo: React.FC<ModalConsultarArqueoProps> = ({
                 <div className="col-md-6">
                   <div className="p-3 rounded-3" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}>
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="fw-bold text-info fs-5 text-info-custom">💳 Transferencias</span>
+                      <span className="fw-bold text-info fs-5 text-info-custom">Transferencias</span>
                     </div>
                     <hr className="my-2" style={{ color: cardBorder }} />
 

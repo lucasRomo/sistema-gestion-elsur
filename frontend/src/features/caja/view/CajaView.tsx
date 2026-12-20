@@ -587,9 +587,10 @@ export const CajaView: React.FC = () => {
         <div className="modal d-block show fade" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1100 }} role="dialog">
           <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '420px' }}>
             <div 
-              className="modal-content text-white font-monospace text-center p-4" 
+              className="modal-content font-monospace text-center p-4" 
               style={{ 
-                backgroundColor: '#18181b', 
+                backgroundColor: isDark ? '#18181b' : '#ffffff',
+                color: isDark ? '#ffffff' : '#000000', 
                 border: '1.5px solid #a855f7', 
                 borderRadius: '16px',
                 boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
@@ -600,11 +601,12 @@ export const CajaView: React.FC = () => {
                   <i className="bi bi-check-lg" style={{ fontSize: '3.5rem', color: '#a855f7', lineHeight: 1 }}></i>
                 </div>
 
-                <h4 className="fw-bold mb-2 text-white" style={{ fontSize: '1.4rem' }}>
+                <h4 className="fw-bold mb-2" style={{ fontSize: '1.4rem', color: isDark ? '#ffffff' : '#000000' }}>
                   {exitoModal.titulo}
                 </h4>
 
-                <p className="text-secondary small mb-4 opacity-75" style={{ fontSize: '0.9rem', lineHeight: '1.4' }}>
+                {/* El detalle en blanco (modo oscuro) o negro (modo claro): en gris no se leía. */}
+                <p className="small mb-4" style={{ fontSize: '0.9rem', lineHeight: '1.4', color: isDark ? '#ffffff' : '#000000' }}>
                   {exitoModal.descripcion}
                 </p>
 

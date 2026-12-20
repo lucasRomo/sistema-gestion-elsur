@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Proveedor } from '../types/Proveedor';
 import { useTheme } from '../../../Context/ThemeContext';
+import { normalizarEstado } from '../../../utils/estado';
 
 interface ProveedorTablaProps {
   proveedores: Proveedor[];
@@ -85,7 +86,7 @@ export const ProveedorTabla: React.FC<ProveedorTablaProps> = ({ proveedores, onE
                   }`}
                   style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}
                 >
-                  {prov.estado}
+                  {normalizarEstado(prov.estado)}
                 </span>
               </td>
               <td className="py-3 px-3 text-start" style={{ color: isDark ? '#e4e4e7' : '#334155' }}>

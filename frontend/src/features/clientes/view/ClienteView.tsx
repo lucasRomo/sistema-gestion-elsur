@@ -19,6 +19,7 @@ import { mostrarError } from '../../../config/dialogStore';
 import { SkeletonFilasTabla } from '../../../components/common/SkeletonCarga';
 import { ThOrdenable } from '../../../components/common/ThOrdenable';
 import { useOrdenTabla } from '../../../hook/useOrdenTabla';
+import { coincideEstado, normalizarEstado } from '../../../utils/estado';
 
 const nombreCliente = (c: Cliente) =>
   (c.persona ? `${c.persona.nombre ?? ''} ${c.persona.apellido ?? ''}`.trim() : '') || c.razonSocial || '';
@@ -78,7 +79,7 @@ export const ClienteView = () => {
 
   const clientesFiltrados = clientes.filter((c: Cliente) => {
     if (c.id_cliente === 1) return false;
-    if (filtroEstado !== 'Sin Filtro' && c.estado !== filtroEstado) return false;
+    if (filtroEstado !== 'Sin Filtro' && !coincideEstado(c.estado, filtroEstado)) return false;
     
     const busqueda = normalizarTexto(filtroTexto).trim();
     if (!busqueda) return true;
@@ -197,7 +198,7 @@ export const ClienteView = () => {
 
                     <td className="px-3 py-3 text-center">
                       <span className={`badge rounded-pill px-3 py-2 ${c.estado === 'Activo' ? 'bg-success bg-opacity-75' : 'bg-danger bg-opacity-75'}`} style={{ color: '#ffffff' }}>
-                        {c.estado}
+                        {normalizarEstado(c.estado)}
                       </span>
                     </td>
 

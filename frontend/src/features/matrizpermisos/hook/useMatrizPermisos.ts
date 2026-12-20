@@ -34,6 +34,8 @@ export const useMatrizPermisos = () => {
   const [perfilesHuerfanos, setPerfilesHuerfanos] = useState<any[]>([]);
   const [mostrarPerfilesHuerfanos, setMostrarPerfilesHuerfanos] = useState<boolean>(false);
   const [cargandoPerfilesHuerfanos, setCargandoPerfilesHuerfanos] = useState<boolean>(false);
+  // Vista previa de los módulos de cada perfil huérfano (idRol → nombres de los permisos).
+  const [permisosPerfilHuerfano, setPermisosPerfilHuerfano] = useState<Record<number, string[]>>({});
 
   const fetchInicial = useCallback(async () => {
     setCargando(true);
@@ -338,6 +340,46 @@ export const useMatrizPermisos = () => {
     }
   };
 
+  // Muestra u oculta los módulos que tiene habilitados un perfil huérfano.
+  const alternarVistaPerfilHuerfano = async (idRol: number) => {
+    if (permisosPerfilHuerfano[idRol]) {
+      setPermisosPerfilHuerfano(prev => {
+        const copia = { ...prev };
+        delete copia[idRol];
+        return copia;
+      });
+      return;
+    }
+    try {
+      const ids = await matrizPermisosService.obtenerPermisosPorRol(idRol);
+      const nombres = modulos.filter(m => ids.includes(m.idPermiso)).map(m => m.nombrePermiso);
+      setPermisosPerfilHuerfano(prev => ({ ...prev, [idRol]: nombres }));
+    } catch (error: any) {
+      setMensajeBloqueoTexto(error?.message || 'No se pudieron traer los permisos del perfil.');
+      setMostrarModalBloqueo(true);
+    }
+  };
+
+  // Vuelve a asignarle un perfil huérfano a un usuario (deja de ser huérfano).
+  const asignarPerfilHuerfano = async (idRol: number, idUsuario: number) => {
+    const perfil = perfilesHuerfanos.find(r => r.idRol === idRol);
+    const usuario = usuarios.find(u => u.idUsuario === idUsuario);
+    if (!perfil || !usuario) return;
+    if (!(await confirmarAccion(`¿Asignarle el perfil "${perfil.nombreRol}" a ${usuario.nombreUsuario}? Va a reemplazar el perfil que tiene ahora (${usuario.rol?.nombreRol || 'sin perfil'}).`, { titulo: 'Asignar perfil', textoConfirmar: 'Asignar' }))) return;
+    try {
+      await matrizPermisosService.actualizarUsuarioRol(idUsuario, {
+        ...usuario,
+        rol: { idRol, nombreRol: perfil.nombreRol }
+      });
+      await Promise.all([cargarPerfilesHuerfanos(), fetchInicial()]);
+      setMensajeExitoTexto(`¡Se asignó el perfil "${perfil.nombreRol}" a ${usuario.nombreUsuario}!`);
+      setMostrarModalExito(true);
+    } catch (error: any) {
+      setMensajeBloqueoTexto(error?.message || 'No se pudo asignar el perfil.');
+      setMostrarModalBloqueo(true);
+    }
+  };
+
   const handleEliminarRol = () => {
     if (rolSeleccionado === 1 || rolSeleccionado === 2) {
       setMensajeBloqueoTexto('No se pueden eliminar los perfiles principales del sistema.');
@@ -405,6 +447,10 @@ export const useMatrizPermisos = () => {
     cargandoPerfilesHuerfanos,
     alternarPerfilesHuerfanos,
     eliminarPerfilHuerfano,
+    permisosPerfilHuerfano,
+    alternarVistaPerfilHuerfano,
+    asignarPerfilHuerfano,
+    usuariosParaAsignar: usuarios,
     togglePermiso,
     esPermisoProtegido,
     avisoConversionPerfil,

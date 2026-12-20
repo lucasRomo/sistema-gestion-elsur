@@ -2,7 +2,9 @@
 const RADIAN = Math.PI / 180;
 const RADIO_QUIEBRE = 8;    
 const RADIO_LABEL = 12; 
-const ESPACIO_MIN_VERTICAL = 34;
+const ESPACIO_MIN_VERTICAL = 40;
+// Tiene que coincidir con el paddingAngle de las tortas de Informes.
+const PADDING_PORCION = 5;
 
 interface EtiquetaCalculada {
   name: string;
@@ -64,21 +66,24 @@ const calcularPosicionesSinColision = (
   cy: number,
   outerRadius: number
 ): Record<number, EtiquetaCalculada> => {
-  const total =
-    dataset.reduce(
-      (acc, d) =>
-        acc + Number(d.valorGrafico ?? d.value ?? d.totalGastado ?? d.saldoDeudor ?? 0),
-      0
-    ) || 1;
+  const valorAnguloDe = (d: any) =>
+    Number(d.valorGrafico ?? d.value ?? d.totalGastado ?? d.saldoDeudor ?? 0);
+  const total = dataset.reduce((acc, d) => acc + valorAnguloDe(d), 0) || 1;
 
-  let acumulado = 0;
+  // Mismos ángulos que dibuja Recharts: cada porción con valor deja una separación de
+  // PADDING_PORCION grados. Sin contarla, con muchas porciones (por ejemplo los estados de un
+  // mes) las líneas se iban corriendo y terminaban señalando los huecos entre porciones.
+  const conValor = dataset.filter((d) => valorAnguloDe(d) !== 0).length;
+  const anguloUtil = 360 - conValor * PADDING_PORCION;
+  let finAnterior = 0;
 
   const crudas = dataset.map((d, i) => {
     const valorReal = Number(d.value ?? d.totalGastado ?? d.saldoDeudor ?? 0);
-    const valorAngulo = Number(d.valorGrafico ?? valorReal);
-    const fraccion = valorAngulo / total;
-    const midAngle = 360 * (acumulado + fraccion / 2);
-    acumulado += fraccion;
+    const valorAngulo = valorAnguloDe(d);
+    const inicio = i === 0 ? 0 : finAnterior + (valorAngulo !== 0 ? PADDING_PORCION : 0);
+    const fin = inicio + (valorAngulo / total) * anguloUtil;
+    finAnterior = fin;
+    const midAngle = (inicio + fin) / 2;
 
     const anguloRad = -midAngle * RADIAN;
     const xBorde = cx + outerRadius * Math.cos(anguloRad);
@@ -87,8 +92,8 @@ const calcularPosicionesSinColision = (
     const yObjetivo = cy + (outerRadius + RADIO_LABEL) * Math.sin(anguloRad);
     const lado: 'izquierda' | 'derecha' = Math.cos(anguloRad) >= 0 ? 'derecha' : 'izquierda';
 
-    return { index: i, name: d.name, value: valorReal, lado, xBorde, yBorde, xQuiebre, yObjetivo };
-  });
+    return { index: i, name: d.name, value: valorReal, valorAngulo, lado, xBorde, yBorde, xQuiebre, yObjetivo };
+  }).filter((c) => c.valorAngulo !== 0); // una porción vacía no lleva etiqueta
 
   const resultado: Record<number, EtiquetaCalculada> = {};
 
@@ -121,6 +126,52 @@ const calcularPosicionesSinColision = (
   return resultado;
 };
 
+// Parte un nombre largo en líneas de hasta "limite" letras, cortando entre palabras; solo una
+// palabra que no entra ni sola se corta con guion.
+const partirEnLineas = (texto: string, limite: number, maxLineas = 2): string[] => {
+  const lineas: string[] = [];
+  let actual = '';
+  for (const palabra of String(texto ?? '').split(/\s+/).filter(Boolean)) {
+    let resto = palabra;
+    while (resto.length > limite) {
+      if (actual) { lineas.push(actual); actual = ''; }
+      lineas.push(resto.slice(0, limite - 1) + '-');
+      resto = resto.slice(limite - 1);
+    }
+    const candidata = actual ? `${actual} ${resto}` : resto;
+    if (candidata.length <= limite) actual = candidata;
+    else { lineas.push(actual); actual = resto; }
+  }
+  if (actual) lineas.push(actual);
+  if (lineas.length > maxLineas) {
+    const recortadas = lineas.slice(0, maxLineas);
+    const ultima = recortadas[maxLineas - 1];
+    recortadas[maxLineas - 1] = (ultima.length >= limite ? ultima.slice(0, limite - 1) : ultima) + '…';
+    return recortadas;
+  }
+  return lineas;
+};
+
+// Ancho aproximado de una letra en negrita, en proporción al tamaño de la fuente.
+const ANCHO_LETRA = 0.64;
+const FUENTE_MAX = 11;
+const FUENTE_MIN_LEGIBLE = 9;
+
+// Elige el tamaño de letra y las líneas para que el nombre entre entero en el lugar libre al costado
+// de la torta (antes iba en una sola línea y se cortaba en el borde del gráfico, en pantalla y en el
+// PDF). Si ni con letra chica entra sin partir palabras, devuelve null: la etiqueta muestra solo el
+// número y el nombre queda en la leyenda, con el mismo color.
+const ajustarNombre = (texto: string, anchoLibre: number) => {
+  const palabraMasLarga = Math.max(1, ...String(texto ?? '').split(/\s+/).map((p) => p.length));
+  for (let fuente = FUENTE_MAX; fuente >= FUENTE_MIN_LEGIBLE; fuente -= 0.5) {
+    const letras = Math.floor(anchoLibre / (fuente * ANCHO_LETRA));
+    if (letras >= Math.min(palabraMasLarga, 12) && letras >= 6) {
+      return { fuente, lineas: partirEnLineas(texto, letras) };
+    }
+  }
+  return null;
+};
+
 export const crearRendererEtiquetasSinColision = (
   dataset: any[],
   formatearTexto: (name: string, value: number) => { linea1: string, linea2: string } | string,
@@ -149,6 +200,12 @@ export const crearRendererEtiquetasSinColision = (
 
     const textoFormat = formatearTexto(pos.name, pos.value);
     const esMultilinea = typeof textoFormat === 'object';
+    // Lugar libre entre la etiqueta y el borde del gráfico (cx es la mitad del ancho).
+    const anchoLibre = cx - (outerRadius + RADIO_LABEL + 8) - 4;
+    const ajuste = ajustarNombre(esMultilinea ? textoFormat.linea1 : textoFormat, anchoLibre);
+    const fuente = ajuste?.fuente ?? FUENTE_MAX;
+    const lineasNombre = ajuste ? ajuste.lineas : esMultilinea ? [] : partirEnLineas(textoFormat, 12);
+    const totalLineas = lineasNombre.length + (esMultilinea ? 1 : 0);
 
     return (
       <g>
@@ -166,20 +223,18 @@ export const crearRendererEtiquetasSinColision = (
           dominantBaseline="central"
           className="im-pie-label-text"
           fill={colorTexto} 
-          fontSize={11} 
+          fontSize={fuente}
           fontWeight="bold"
         >
-          {esMultilinea ? (
-            <>
-              <tspan x={pos.x} dy="-0.6em">
-                {textoFormat.linea1}
-              </tspan>
-              <tspan x={pos.x} dy="1.2em">
-                {textoFormat.linea2}
-              </tspan>
-            </>
-          ) : (
-            <tspan x={pos.x} dy="0">{textoFormat}</tspan>
+          {lineasNombre.map((linea, i) => (
+            <tspan key={i} x={pos.x} dy={i === 0 ? `${-0.6 * (totalLineas - 1)}em` : '1.2em'}>
+              {linea}
+            </tspan>
+          ))}
+          {esMultilinea && (
+            <tspan x={pos.x} dy={lineasNombre.length ? '1.2em' : 0}>
+              {textoFormat.linea2}
+            </tspan>
           )}
         </text>
       </g>

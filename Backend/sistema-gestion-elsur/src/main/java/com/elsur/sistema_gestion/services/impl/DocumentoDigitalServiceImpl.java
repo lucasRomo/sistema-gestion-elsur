@@ -153,11 +153,11 @@ public class DocumentoDigitalServiceImpl implements DocumentoDigitalService {
    @Override
     public void eliminarLogico(Long id) {
     DocumentoDigital doc = findById(id);
-    doc.setEstado("Inactivo");
+    doc.setEstado("Desactivado");
     documentoDigitalRepository.save(doc);
     if (doc.getProducto() != null) {
         Producto producto = doc.getProducto();
-        producto.setEstado("Inactivo");
+        producto.setEstado("Desactivado");
         productoRepository.save(producto);
     }}
 

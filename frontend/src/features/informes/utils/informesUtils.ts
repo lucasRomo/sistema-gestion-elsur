@@ -276,7 +276,7 @@ export function procesarMetricas(
     color: COLORES_TORTA[(index + 2) % COLORES_TORTA.length]
   }));
 
-  const mapaProductos: { [key: string]: { cantidad: number; nombre: string } } = {};
+  const mapaProductos: { [key: string]: { cantidad: number; nombre: string; total: number } } = {};
   const mapaCategorias: { [key: string]: number } = {};
   const mapaCategoriasCliente: { [key: string]: { cantidad: number; monto: number; ahorro: number } } = {};
 
@@ -350,9 +350,11 @@ export function procesarMetricas(
         const cantidad = Number(item.cantidad || 1);
 
         if (!mapaProductos[key]) {
-          mapaProductos[key] = { cantidad: 0, nombre: nombreFinal };
+          mapaProductos[key] = { cantidad: 0, nombre: nombreFinal, total: 0 };
         }
         mapaProductos[key].cantidad += cantidad;
+        // Lo vendido del producto (para la columna "Total" del PDF, que antes salía siempre en $0).
+        mapaProductos[key].total += Number(item.subtotal ?? (Number(item.precioUnitario || 0) * cantidad)) || 0;
 
         let nombreCat = prodObj?.categoria?.nombre || 'General';
         mapaCategorias[nombreCat] = (mapaCategorias[nombreCat] || 0) + cantidad;
@@ -368,6 +370,7 @@ export function procesarMetricas(
     name: item.nombre,
     rank: index + 1,
     value: item.cantidad,
+    total: item.total,
     color: COLORES_TORTA[index % COLORES_TORTA.length]
   }));
 

@@ -5,6 +5,7 @@ import { useTheme } from '../../../Context/ThemeContext';
 import { formatearMonto } from '../../../utils/formato';
 import { ThOrdenable } from '../../../components/common/ThOrdenable';
 import { useOrdenTabla } from '../../../hook/useOrdenTabla';
+import { normalizarEstado } from '../../../utils/estado';
 interface Props {
   productos: Producto[];
   onEditar: (p: Producto) => void;
@@ -92,7 +93,7 @@ export const ProductoTabla: React.FC<Props> = ({
               </td>
               <td className="px-3 py-3 text-center">
                 <span className={`badge rounded-pill px-3 py-2 ${p.estado === 'Activo' ? 'bg-success bg-opacity-75' : 'bg-danger bg-opacity-75'}`} style={{ color: '#ffffff' }}>
-                  {p.estado}
+                  {normalizarEstado(p.estado)}
                 </span>
               </td>
               <td className="px-3 py-3 text-center">

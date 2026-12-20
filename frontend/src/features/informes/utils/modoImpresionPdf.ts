@@ -48,12 +48,39 @@ export const capturarElementoParaPdf = async (
 ): Promise<HTMLCanvasElement> => {
   asegurarEstiloInyectado();
 
+  // Recharts dibuja las etiquetas de las tortas recién cuando termina la animación: si se exporta
+  // justo después de cambiar un filtro o cerrar la comparación, la torta salía sin etiquetas.
+  const inicioEspera = Date.now();
+  while (
+    elementoOriginal.querySelector('.recharts-pie') &&
+    !elementoOriginal.querySelector('.recharts-pie-labels') &&
+    Date.now() - inicioEspera < 3000
+  ) {
+    await new Promise((resolver) => setTimeout(resolver, 100));
+  }
+
   const rect = elementoOriginal.getBoundingClientRect();
+
+  // En pantalla la leyenda de las tortas tiene alto fijo con scroll; en el PDF no se puede
+  // scrollear, así que se muestra entera debajo del gráfico (antes salía cortada).
+  const leyendasOriginales = Array.from(elementoOriginal.querySelectorAll<HTMLElement>('.recharts-legend-wrapper'));
+  const altoExtra = leyendasOriginales.reduce((max, el) => Math.max(max, el.scrollHeight - el.clientHeight), 0);
+  // scrollHeight: el gráfico (360 px) es más alto que su tarjeta (340 px) y la leyenda queda abajo de todo.
+  const altoFinal = Math.max(rect.height, elementoOriginal.scrollHeight) + altoExtra;
 
   const clon = elementoOriginal.cloneNode(true) as HTMLElement;
   clon.style.width = `${rect.width}px`;
-  clon.style.height = `${rect.height}px`;
+  clon.style.height = `${altoFinal}px`;
   clon.classList.add(CLASE_ACTIVA);
+  clon.querySelectorAll<HTMLElement>('.recharts-legend-wrapper').forEach((el, i) => {
+    const original = leyendasOriginales[i];
+    if (!original || original.scrollHeight <= original.clientHeight) return;
+    el.style.top = `${original.offsetTop}px`;
+    el.style.bottom = 'auto';
+    el.style.height = 'auto';
+    el.style.maxHeight = 'none';
+    el.style.overflow = 'visible';
+  });
 
   clon.querySelectorAll('.recharts-tooltip-wrapper').forEach((el) => el.remove());
 
@@ -62,7 +89,7 @@ export const capturarElementoParaPdf = async (
   contenedorOffscreen.style.top = '0';
   contenedorOffscreen.style.left = '-99999px';
   contenedorOffscreen.style.width = `${rect.width}px`;
-  contenedorOffscreen.style.height = `${rect.height}px`;
+  contenedorOffscreen.style.height = `${altoFinal}px`;
   contenedorOffscreen.style.backgroundColor = '#ffffff';
   contenedorOffscreen.style.pointerEvents = 'none';
 

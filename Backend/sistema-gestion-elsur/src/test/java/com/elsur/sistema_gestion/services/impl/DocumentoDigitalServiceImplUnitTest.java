@@ -169,8 +169,8 @@ class DocumentoDigitalServiceImplUnitTest {
 
 
     @Test
-    @DisplayName("eliminarLogico: marca el documento como Inactivo (baja lógica, no borra la fila)")
-    void eliminarLogico_marcaEstadoInactivo() {
+    @DisplayName("eliminarLogico: marca el documento como Desactivado (baja lógica, no borra la fila)")
+    void eliminarLogico_marcaEstadoDesactivado() {
         DocumentoDigital doc = new DocumentoDigital();
         doc.setIdDocumento(1L);
         doc.setEstado("Activo");
@@ -179,7 +179,7 @@ class DocumentoDigitalServiceImplUnitTest {
 
         documentoDigitalService.eliminarLogico(1L);
 
-        assertEquals("Inactivo", doc.getEstado());
+        assertEquals("Desactivado", doc.getEstado());
         verify(documentoDigitalRepository).save(doc);
     }
 }

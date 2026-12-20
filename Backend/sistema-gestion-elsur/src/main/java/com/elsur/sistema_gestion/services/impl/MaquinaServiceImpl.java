@@ -66,8 +66,12 @@ public class MaquinaServiceImpl implements MaquinaService {
             validarEstado(maquina.getEstado());
         }
 
+        Maquina previa = maquina.getIdMaquina() != null
+                ? maquinaRepository.findById(maquina.getIdMaquina()).orElse(null) : null;
+        sincronizarDisponibilidad(maquina, previa);
+
         if (maquina.getIdMaquina() != null && maquinaRepository.existsById(maquina.getIdMaquina())) {
-            Maquina vieja = maquinaRepository.findById(maquina.getIdMaquina()).orElse(null);
+            Maquina vieja = previa;
             if (vieja != null) {
 
                 Usuario operador = obtenerOperador(idUsuarioOperador);
@@ -87,6 +91,7 @@ public class MaquinaServiceImpl implements MaquinaService {
         String estadoAnterior = m.getEstado();
 
         m.setEstado(nuevoEstado.trim().toUpperCase().replace('_', ' '));
+        m.setActivo(ESTADO_OPERATIVA.equals(m.getEstado()));
 
         Usuario operador = obtenerOperador(idUsuarioOperador);
         compararYRegistrar(operador, "Maquina", "estado", id, estadoAnterior, m.getEstado());
@@ -108,6 +113,32 @@ public class MaquinaServiceImpl implements MaquinaService {
             throw new ConflictoDeIntegridadException(
                 "No se puede eliminar el equipo porque está asociado a uno o más productos.");
         }
+    }
+
+    private static final String ESTADO_OPERATIVA = "OPERATIVA";
+
+    /**
+     * Estado y disponibilidad no se pueden contradecir: una máquina está disponible solo si está
+     * OPERATIVA (fuera de servicio, en falla o en mantenimiento ⇒ no disponible). Si en la edición
+     * se cambió la disponibilidad, manda la disponibilidad; si no, manda el estado.
+     */
+    static void sincronizarDisponibilidad(Maquina maquina, Maquina previa) {
+        String estado = maquina.getEstado() == null ? ESTADO_OPERATIVA
+                : maquina.getEstado().trim().toUpperCase().replace('_', ' ');
+        boolean activo = !Boolean.FALSE.equals(maquina.getActivo());
+        boolean cambioDisponibilidad = previa != null && previa.getActivo() != null
+                && !previa.getActivo().equals(activo);
+        boolean cambioEstado = previa == null || previa.getEstado() == null
+                || !previa.getEstado().equalsIgnoreCase(estado);
+
+        if (cambioDisponibilidad && !cambioEstado) {
+            if (activo) estado = ESTADO_OPERATIVA;
+            else if (ESTADO_OPERATIVA.equals(estado)) estado = "FUERA DE SERVICIO";
+        } else {
+            activo = ESTADO_OPERATIVA.equals(estado);
+        }
+        maquina.setEstado(estado);
+        maquina.setActivo(activo);
     }
 
     private void validarEstado(String estado) {

@@ -4,6 +4,7 @@ import { useTheme } from '../../../Context/ThemeContext';
 import { getTodasLasRecetas } from '../services/productoService';
 
 import { normalizarTexto } from '../../../utils/formato';
+import { normalizarEstado } from '../../../utils/estado';
 interface Props {
   show: boolean;
   productos: Producto[];
@@ -122,7 +123,7 @@ export const RecetasGlobalModal: React.FC<Props> = ({ show, productos, onClose, 
                         <td className="py-3 px-3" style={{ color: mutedText }}>{p.categoria?.nombre || '-'}</td>
                         <td className="py-3 px-3">
                           <span className={`badge ${p.estado === 'Activo' ? 'bg-success' : 'bg-danger'}`}>
-                            {p.estado}
+                            {normalizarEstado(p.estado)}
                           </span>
                         </td>
                         <td className="py-3 px-3 text-center">

@@ -241,4 +241,63 @@ class MaquinaServiceImplUnitTest {
         assertDoesNotThrow(() -> maquinaService.eliminar(4));
         verify(maquinaRepository).deleteById(4);
     }
+
+    // ---------- estado y disponibilidad no se contradicen ----------
+
+    private static Maquina maquina(String estado, Boolean activo) {
+        Maquina m = new Maquina();
+        m.setEstado(estado);
+        m.setActivo(activo);
+        return m;
+    }
+
+    @Test
+    @DisplayName("sincronizarDisponibilidad: una máquina nueva fuera de servicio queda no disponible")
+    void sincronizar_nuevaFueraDeServicio_quedaNoDisponible() {
+        Maquina m = maquina("FUERA DE SERVICIO", true);
+        MaquinaServiceImpl.sincronizarDisponibilidad(m, null);
+        assertFalse(m.getActivo());
+        assertEquals("FUERA DE SERVICIO", m.getEstado());
+    }
+
+    @Test
+    @DisplayName("sincronizarDisponibilidad: si se cambia el estado a OPERATIVA, vuelve a estar disponible")
+    void sincronizar_cambioAOperativa_quedaDisponible() {
+        Maquina m = maquina("OPERATIVA", false);
+        MaquinaServiceImpl.sincronizarDisponibilidad(m, maquina("MANTENIMIENTO", false));
+        assertTrue(m.getActivo());
+    }
+
+    @Test
+    @DisplayName("sincronizarDisponibilidad: si solo se desactiva una operativa, pasa a FUERA DE SERVICIO")
+    void sincronizar_desactivarOperativa_pasaAFueraDeServicio() {
+        Maquina m = maquina("OPERATIVA", false);
+        MaquinaServiceImpl.sincronizarDisponibilidad(m, maquina("OPERATIVA", true));
+        assertFalse(m.getActivo());
+        assertEquals("FUERA DE SERVICIO", m.getEstado());
+    }
+
+    @Test
+    @DisplayName("sincronizarDisponibilidad: si solo se activa una en falla, pasa a OPERATIVA")
+    void sincronizar_activarEnFalla_pasaAOperativa() {
+        Maquina m = maquina("FALLA", true);
+        MaquinaServiceImpl.sincronizarDisponibilidad(m, maquina("FALLA", false));
+        assertTrue(m.getActivo());
+        assertEquals("OPERATIVA", m.getEstado());
+    }
+
+    @Test
+    @DisplayName("cambiarEstado: pasar a MANTENIMIENTO deja la máquina no disponible")
+    void cambiarEstado_mantenimiento_quedaNoDisponible() {
+        Maquina m = maquina("OPERATIVA", true);
+        m.setIdMaquina(9);
+        when(maquinaRepository.findById(9)).thenReturn(Optional.of(m));
+        when(maquinaRepository.save(any(Maquina.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario(1)));
+
+        Maquina resultado = maquinaService.cambiarEstado(9, "MANTENIMIENTO", 1);
+
+        assertEquals("MANTENIMIENTO", resultado.getEstado());
+        assertFalse(resultado.getActivo());
+    }
 }

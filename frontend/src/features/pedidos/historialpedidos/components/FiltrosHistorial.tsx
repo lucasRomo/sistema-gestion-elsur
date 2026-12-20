@@ -24,6 +24,12 @@ export const FiltrosHistorial: React.FC<FiltrosHistorialProps> = ({
   const inputTextColor = isDark ? 'text-white' : 'text-dark';
   const inputBorder = isDark ? '#3f3f46' : '#cbd5e1';
 
+  // Si en la búsqueda hay una fecha dd/mm/aaaa, el calendario la muestra elegida.
+  const coincidenciaFecha = filtroTexto.trim().match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  const fechaElegida = coincidenciaFecha
+    ? `${coincidenciaFecha[3]}-${coincidenciaFecha[2].padStart(2, '0')}-${coincidenciaFecha[1].padStart(2, '0')}`
+    : '';
+
   return (
     <div 
       className="row g-3 align-items-center mb-4 p-3 rounded-3 shadow-sm font-monospace d-print-none" 
@@ -33,7 +39,7 @@ export const FiltrosHistorial: React.FC<FiltrosHistorialProps> = ({
         transition: 'all 0.2s ease-in-out'
       }}
     >
-      <div className="col-md-7">
+      <div className="col-md-5">
         <label className="form-label small fw-semibold" style={{ color: mutedText }}>
           Filtro por Cliente, Empleado o Fecha:
         </label>
@@ -47,7 +53,26 @@ export const FiltrosHistorial: React.FC<FiltrosHistorialProps> = ({
         />
       </div>
 
-      <div className="col-md-5">
+      {/* Calendario: carga la fecha en la búsqueda (dd/mm/aaaa), que el backend filtra por
+          fecha de creación o de cierre del pedido. */}
+      <div className="col-md-3">
+        <label className="form-label small fw-semibold" style={{ color: mutedText }}>
+          Fecha:
+        </label>
+        <input
+          type="date"
+          className={`form-control ${inputTextColor} py-2 font-monospace shadow-none`}
+          style={{ backgroundColor: inputBg, borderColor: inputBorder, colorScheme: isDark ? 'dark' : 'light' }}
+          value={fechaElegida}
+          onChange={(e) => {
+            const [a, m, d] = e.target.value.split('-');
+            setFiltroTexto(e.target.value ? `${d}/${m}/${a}` : '');
+          }}
+          title="Pedidos creados o cerrados ese día"
+        />
+      </div>
+
+      <div className="col-md-4">
         <label className="form-label small fw-semibold" style={{ color: mutedText }}>
           Estado:
         </label>

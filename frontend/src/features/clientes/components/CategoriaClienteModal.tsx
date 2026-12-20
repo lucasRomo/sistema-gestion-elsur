@@ -384,15 +384,15 @@ export const CategoriaClienteModal: React.FC<CategoriaClienteModalProps> = ({ on
       {mostrarModalConfirmar && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1065 }}>
           <div className="modal-dialog modal-dialog-centered modal-sm">
-            <div className="modal-content shadow-lg font-monospace text-white p-3" style={{ backgroundColor: '#18181b', border: '1px solid #dc3545', borderRadius: '12px' }}>
+            <div className="modal-content shadow-lg font-monospace p-3" style={{ backgroundColor: modalBg, color: titleColor, border: '1px solid #dc3545', borderRadius: '12px' }}>
               <div className="modal-body text-center py-3">
                 <div className="d-flex justify-content-center mb-3">
                   <div className="rounded-circle d-flex align-items-center justify-content-center" style={{ width: '60px', height: '60px', backgroundColor: 'transparent', border: '2px solid #dc3545' }}>
                     <i className="bi bi-exclamation-triangle text-danger" style={{ fontSize: '2rem' }}></i>
                   </div>
                 </div>
-                <h6 className="fw-bold my-2 text-white">¿Seguro de eliminar esta categoría?</h6>
-                <p className="small text-white-50 mb-3">Esta acción no se puede deshacer.</p>
+                <h6 className="fw-bold my-2" style={{ color: titleColor }}>¿Seguro de eliminar esta categoría?</h6>
+                <p className="small mb-3" style={{ color: mutedText }}>Esta acción no se puede deshacer.</p>
 
                 {errorEliminar && (
                   <div className="alert alert-danger py-2 px-3 small mb-3 font-monospace text-start">{errorEliminar}</div>
@@ -426,14 +426,14 @@ export const CategoriaClienteModal: React.FC<CategoriaClienteModalProps> = ({ on
       {mostrarModalExito && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1070 }}>
           <div className="modal-dialog modal-dialog-centered modal-sm">
-            <div className="modal-content shadow-lg font-monospace text-white p-3" style={{ backgroundColor: '#18181b', border: '1px solid #7216af', borderRadius: '12px' }}>
+            <div className="modal-content shadow-lg font-monospace p-3" style={{ backgroundColor: modalBg, color: titleColor, border: '1px solid #7216af', borderRadius: '12px' }}>
               <div className="modal-body text-center py-3">
                 <div className="d-flex justify-content-center mb-2">
                   <div className="rounded-circle d-flex align-items-center justify-content-center" style={{ width: '60px', height: '60px', backgroundColor: 'transparent', border: '2px solid #267c34' }}>
                     <i className="bi bi-check-lg" style={{ fontSize: '2.2rem', color: '#267c34' }}></i>
                   </div>
                 </div>
-                <h6 className="fw-bold my-2 text-white">{mensajeExito}</h6>
+                <h6 className="fw-bold my-2" style={{ color: titleColor }}>{mensajeExito}</h6>
                 <button 
                   className="btn btn-sm px-4 fw-bold mt-2" 
                   style={{ backgroundColor: '#267c34', color: '#ffffff', borderRadius: '6px', border: 'none' }} 

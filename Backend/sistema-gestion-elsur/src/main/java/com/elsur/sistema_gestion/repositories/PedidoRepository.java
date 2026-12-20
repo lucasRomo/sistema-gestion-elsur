@@ -70,13 +70,15 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
                                  @Param("patron") String patron,
                                  Pageable pageable);
 
-    // Historial paginado filtrando por fecha de cierre (o de creación si no tiene cierre).
-    @Query(value = "SELECT p FROM Pedido p WHERE p.estado IN :estados AND " +
-            "COALESCE(p.fecha_finalizacion, p.fecha_creacion) >= :desde AND " +
-            "COALESCE(p.fecha_finalizacion, p.fecha_creacion) < :hasta ORDER BY p.id_pedido DESC",
-           countQuery = "SELECT COUNT(p) FROM Pedido p WHERE p.estado IN :estados AND " +
-            "COALESCE(p.fecha_finalizacion, p.fecha_creacion) >= :desde AND " +
-            "COALESCE(p.fecha_finalizacion, p.fecha_creacion) < :hasta")
+    // Historial paginado filtrando por fecha: entra el pedido creado ese día o cerrado ese día.
+    // Antes se miraba solo la fecha de cierre, pero la tabla muestra la de creación: al buscar
+    // una fecha que se veía en la tabla, el pedido no aparecía (cerró otro día).
+    @Query(value = "SELECT p FROM Pedido p WHERE p.estado IN :estados AND (" +
+            "(p.fecha_creacion >= :desde AND p.fecha_creacion < :hasta) OR " +
+            "(p.fecha_finalizacion >= :desde AND p.fecha_finalizacion < :hasta)) ORDER BY p.id_pedido DESC",
+           countQuery = "SELECT COUNT(p) FROM Pedido p WHERE p.estado IN :estados AND (" +
+            "(p.fecha_creacion >= :desde AND p.fecha_creacion < :hasta) OR " +
+            "(p.fecha_finalizacion >= :desde AND p.fecha_finalizacion < :hasta))")
     Page<Pedido> buscarHistorialPorFecha(@Param("estados") Collection<String> estados,
                                          @Param("desde") LocalDateTime desde,
                                          @Param("hasta") LocalDateTime hasta,

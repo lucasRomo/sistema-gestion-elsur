@@ -173,6 +173,8 @@ export const MaquinaModal: React.FC<Props> = ({ show, maquinaEditar, onClose, on
               }}
               onMouseDown={() => {
                 setEstado(opcion);
+                // Solo una máquina OPERATIVA puede estar disponible (y una disponible tiene que estar operativa).
+                setActivo(opcion === 'OPERATIVA');
                 setErrorValidacion('');
                 setShowEstadoOperativo(false);
               }}

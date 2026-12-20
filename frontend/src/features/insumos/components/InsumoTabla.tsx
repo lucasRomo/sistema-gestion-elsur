@@ -3,6 +3,7 @@ import type { Insumo } from '../types/Insumo';
 import { useTheme } from '../../../Context/ThemeContext';
 import { ThOrdenable } from '../../../components/common/ThOrdenable';
 import { useOrdenTabla } from '../../../hook/useOrdenTabla';
+import { normalizarEstado } from '../../../utils/estado';
 
 interface InsumoTablaProps {
   insumos: Insumo[];
@@ -108,7 +109,7 @@ export const InsumoTabla: React.FC<InsumoTablaProps> = ({ insumos, onEditar, onV
                 
                 <td className="py-3 px-3 text-center">
                   <span className={`badge rounded-pill px-3 py-2 ${i.estado === 'Activo' ? 'bg-success bg-opacity-75' : 'bg-danger bg-opacity-75'}`} style={{ color: '#ffffff' }}>
-                    {i.estado}
+                    {normalizarEstado(i.estado)}
                   </span>
                 </td>
 
