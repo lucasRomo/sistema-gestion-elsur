@@ -14,19 +14,19 @@ Todos los pasos se ensayaron de punta a punta con los datos de la rama `demo`. L
 | 3 | El taller: tablero, estados y línea de tiempo | Descuento automático de insumos | Lisandro | 11:45 a 14:15 |
 | 4 | Cobrar y entregar | "Saldo pendiente", "Límite de Crédito Superado" | Lisandro | 14:15 a 17:45 |
 | 5 | **Reportar una máquina rota, cargar un pedido con seña y arreglarla** | "Stock Restante Crítico" y "Maquinaria Fuera de Servicio" | Lucas | 17:45 a 21:30 |
-| 6 | Stock: recetas, stock crítico, compra y apertura de bultos | Lista de stock crítico | Lisandro | 21:30 a 24:00 |
-| 7 | Clientes, repositorio, usuarios y permisos | Usuario pendiente de aprobar | Lisandro | 24:00 a 26:00 |
-| 8 | Informes, celular y cierre de caja con arqueo | "Los números no coinciden" | Lucas | 26:00 a 29:00 |
+| 6 | Stock: recetas, stock crítico, **compra leída con IA** y apertura de bultos | Lista de stock crítico | Lisandro | 21:30 a 24:30 |
+| 7 | Clientes, repositorio, usuarios y permisos | Cliente al límite, usuario pendiente de aprobar | Lisandro | 24:30 a 26:30 |
+| 8 | Informes, celular y cierre de caja con arqueo | "Los números no coinciden" | Lucas | 26:30 a 29:30 |
 
-Si vienen atrasados, lo primero que se puede saltear es el paso 3 del bloque 3 (línea de tiempo) y el bloque 7.
+Si vienen atrasados, lo primero que se puede saltear es el paso 3 del bloque 3 (línea de tiempo), los pasos opcionales del bloque 7 (contraseñas y perfiles huérfanos) y después el bloque 7 entero.
 
 **Datos que tiene la demo** (para mencionar si preguntan, o al pasar por cada pantalla): cinco meses de uso, con:
 - 1.945 pedidos en todos los estados (presupuestos, pendientes, en proceso, pausados, finalizados, entregados, cancelados y devueltos), todos con su línea de tiempo;
-- 100 clientes (32 con deuda en cuenta corriente) y 25 proveedores;
-- 74 insumos (unos 15 en stock crítico) y 175 productos, 111 de ellos con receta;
-- 16 máquinas con 27 incidencias registradas;
-- 86 documentos en el repositorio (46 apuntes y 40 libros);
-- 150 turnos de caja con arqueo, 2.564 movimientos de caja, 73 compras a proveedores, 111 mermas y 14 usuarios.
+- 100 clientes (32 con deuda en cuenta corriente, uno justo en el límite y 5 dados de baja) y 25 proveedores;
+- 74 insumos (unos 15 en stock crítico) y 175 productos, 111 de ellos con receta y 2 dados de baja;
+- 16 máquinas con 27 incidencias registradas (cada máquina está disponible solo si está operativa);
+- 86 documentos en el repositorio (46 apuntes y 40 libros), todos con receta: cada página impresa descuenta una hoja A4;
+- 150 turnos de caja con arqueo, 2.564 movimientos de caja, 73 compras a proveedores, 111 mermas y 14 usuarios, más un perfil de permisos que quedó sin usuario (perfil huérfano).
 
 ---
 
@@ -47,6 +47,7 @@ Si vienen atrasados, lo primero que se puede saltear es el paso 3 del bloque 3 (
   2. Chrome normal con la demo, después de tocar "Entrar como Dueño", parado en el Panel principal.
   3. Una ventana de incógnito (Ctrl+Shift+N) con la demo, sin entrar todavía (es para el Empleado, en el bloque 7).
 - Si el proyector es de baja resolución, bajen el zoom de Chrome a 90% (Ctrl y -) para que los gráficos de Informes no se corten.
+- Tengan a mano en la compu que presenta el remito de prueba **`docs/presentacion/remito_demo.jpg`** (es para el escáner con IA del bloque 6; está en el repositorio, rama `demo`).
 - Pedidos del guion: **#1894** (Escuela Los Ceibos, en proceso), **#1914** (Consumidor Final que debe), **#1849** (Librería Punto y Aparte, al límite de crédito) y **#1879** (Oliva Arquitectura, pausado por el plotter).
 
 **Plan B si Render no responde**
@@ -175,7 +176,12 @@ Frase para pasar a la demo: *"Vamos a hacer de cuenta que es un día normal en e
    - Busquen `Remera` → en *Remera sublimada*, el tercer botón (*Configurar Receta / Insumos*) → **"Insumos que componen el producto"**: 1 remera blanca y 2 hojas de papel de sublimación.
    - *"Cada producto tiene su receta: cuando se vende o se termina un pedido, el sistema descuenta esos insumos solo."* → *Cancelar*.
 2. Menú **Insumos** (74 insumos, comprados por caja, resma, rollo o botella) → botón *Stock Crítico*: la lista de los que están en el mínimo o por debajo. Muestren **Espiral 20 mm: 22 unidades, mínimo 30** → *Cerrar*.
-3. Menú **Compra de Insumos** → *Buscar / Seleccionar Insumo Existente* → `Espiral 20` → *Añadir a la Lista* → *Confirmar compra* → "¿Registrar la compra…? Se descontará de la caja y se sumará al stock." → *Registrar* → comprobante de egreso → *Cerrar*.
+3. Menú **Compra de Insumos**: llegó el remito del proveedor y no hay que tipearlo.
+   - Botón **Cargar con IA** → elijan el archivo `remito_demo.jpg` → **Escanear Comprobante** (tarda entre 2 y 10 segundos).
+   - Aparecen los 5 renglones del remito, cada uno con **"Existe en BD"**: papel A4, papel A3, espirales de 12 mm, tapas y contratapas, con cantidad y precio. La resma A4 a veces la asocia al insumo *Papel A4 75 g* y a veces al producto *Resma A4 75 g*: las dos existen, cualquiera está bien.
+   - *"La IA lee la foto del remito y lo cruza con nuestro catálogo: no inventa productos, solo propone los que ya existen, y uno revisa antes de cargar."*
+   - **Cargar ítems a la Compra**. Además, a mano: *Buscar / Seleccionar Insumo Existente* → `Espiral 20` → *Añadir a la Lista*.
+   - Proveedor **Papelera Litoral**, Método de Pago **Transferencia** (así no sale del cajón: son $192.600) → *Confirmar compra* → "¿Registrar la compra de 6 ítem(s)…?" → *Registrar* → comprobante de egreso → *Cerrar*.
 4. Vuelvan a **Insumos**: el Espiral 20 mm tiene ahora **1 Caja** cerrada. Botón *Abrir / Convertir Bulto* → *Convertir* → *Convertir* → pasa a **72 unidades** sueltas y sale de la lista de críticos.
    - *"Se compra por caja o por resma y se consume por unidad o por hoja: el sistema hace la conversión."*
 
@@ -184,11 +190,15 @@ Frase para pasar a la demo: *"Vamos a hacer de cuenta que es un día normal en e
 **Qué se muestra:** la información del local está en un solo lugar, y cada rol ve solo lo suyo.
 
 1. Menú **Clientes**: 100 clientes entre estudiantes, docentes, estudios jurídicos, escuelas y empresas, cada uno con su categoría (descuento) y, si corresponde, su cuenta corriente con límite y deuda.
+   - Busquen `Luque` → **Taller Mecánico Luque** debe $30.000 con un límite de $30.000: el saldo aparece **en rojo**. Los que están cerca del límite aparecen en amarillo (por ejemplo, la Librería Punto y Aparte antes del bloque 4).
+   - El filtro de estado **Desactivado** muestra los 5 clientes dados de baja: no se borran, se desactivan.
 2. Menú **Repositorio Digital**: 86 documentos entre apuntes de cátedra y libros, ordenados por materia e institución.
    - Busquen `Quiroga` → *Cuentos de amor de locura y de muerte* → se ve la vista previa del PDF, la cantidad de páginas y el precio.
-   - *Crear Pedido de Impresión* arma el pedido directamente con ese archivo (no hace falta seguir).
+   - *Crear Pedido de Impresión* arma el pedido directamente con ese archivo (no hace falta seguir). *"Cada documento tiene su receta: si el apunte tiene 4 páginas, al imprimirlo se descuentan 4 hojas A4 del stock."*
 3. Menú **Gestión de Usuarios** → **Ezequiel Toledo** está *Pendiente* (se registró solo y espera autorización) → botón editar → Estado **Activo** → *Guardar Cambios* → *Confirmar* → "Usuario modificado".
+   - Opcional: en la fila de Tomás Aguirre, el botón *Ver o restablecer contraseña* pide la contraseña del administrador. En la demo sirve cualquiera (por ejemplo `1234`) y muestra la clave del empleado o deja poner una nueva.
 4. Menú **Matriz de Permisos**: qué módulos tiene habilitados cada perfil.
+   - Opcional: botón **Perfiles huérfanos** → aparece `PERFIL_CAMILA.DUARTE`, un perfil personalizado que quedó sin usuario. *Ver permisos* muestra qué tenía habilitado, y *Asignar a un usuario…* se lo vuelve a dar a alguien (o se elimina). Ciérrenlo sin cambiar nada.
 5. En la **ventana de incógnito**: *Entrar como Empleado* (Tomás). Su menú no tiene Informes, Matriz ni Gestión de Usuarios, y si escribe a mano la dirección de Informes, no lo deja entrar. Cierren la ventana y vuelvan a la del Dueño.
 
 ## 8. Informes, celular y cierre de caja (Lucas)
@@ -201,6 +211,7 @@ Frase para pasar a la demo: *"Vamos a hacer de cuenta que es un día normal en e
    - *Auditoría y Control*: arqueos con diferencias, mermas y fallas de máquinas (aparece la de la anilladora de hoy).
    - Cada informe se puede exportar a PDF y comparar entre dos períodos.
 2. Vista **celular**: F12 → Ctrl+Shift+M (modo dispositivo) y recarguen. Aparece "Resumen del día": caja, pedidos en taller y atrasados, stock bajo, máquinas con problemas y notificaciones. Vuelvan al modo normal con Ctrl+Shift+M y recarguen.
+   - *"En el celular solo se consulta: los pedidos, la caja y las compras se cargan desde la computadora del local. Lo único que se puede cargar desde el celular es una falla de máquina."*
 3. Menú **Caja**: están todos los movimientos de la demo (venta, seña, cobros y compra), con el último arriba.
 4. *Cerrar Turno y Arqueo* → muestra lo que debería haber en el cajón → escriban **$500 menos** → *Revisar Diferencia* → **"¡Los números no coinciden!… Faltante de $500"** → motivo `Vuelto de más a un cliente` → *Confirmar y Cerrar Turno* → "Turno cerrado con éxito".
 5. Menú **Historial de Actividad**: arriba de todo aparecen los cambios delicados de la demo (Ezequiel Toledo de Pendiente a Activo, el Espiral 20 mm de 22 a 72 unidades, la anilladora), cada uno con usuario y hora.
@@ -219,6 +230,7 @@ Frase final: *"Esto es GestaPro: el local entero en un solo sistema, y el dueño
 - **¿Qué pasa si se cae algo?** Hay respaldo manual y automático, y se puede restaurar desde Configuración.
 - **¿Anda con mucho volumen?** La demo tiene cinco meses de uso: casi 2.000 pedidos, 2.500 movimientos de caja y 175 productos. Los tiempos medidos están en la sección siguiente.
 - **¿Los libros del repositorio son reales?** Los títulos son clásicos de dominio público, textos legales y manuales de cátedra inventados. Los PDF de la demo son extractos de muestra.
+- **¿Cómo funciona el escáner de remitos?** Usa la IA de Google (Gemini). Se le manda la foto junto con nuestro catálogo de insumos y productos, y devuelve los renglones asociados a lo que ya existe. Nunca crea ítems nuevos y la persona revisa todo antes de registrar la compra.
 - **¿Qué quedó afuera?** La venta por internet, la logística y la facturación impositiva avanzada (son los límites del estudio inicial).
 
 ---
