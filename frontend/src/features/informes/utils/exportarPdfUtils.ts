@@ -114,7 +114,7 @@ const construirConfigSecciones = (
           tituloGrafico: 'Ranking de Productos Más Vendidos',
           config: {
             titulo: 'Ranking de Productos Más Vendidos',
-            columnas: ['Producto', 'Unidades Vendidas', 'Total Reagrupado'],
+            columnas: ['Producto', 'Unidades Vendidas', 'Total Vendido'],
             colorEncabezado: [32, 201, 151],
             obtenerFilas: (datos) =>
               datos.map((p) => [

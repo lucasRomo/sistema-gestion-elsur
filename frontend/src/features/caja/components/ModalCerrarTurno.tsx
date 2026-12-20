@@ -137,7 +137,7 @@ export const ModalCerrarTurno: React.FC<ModalCerrarTurnoProps> = ({
                 <div className="row g-3 mb-4">
                   <div className="col-md-6">
                     <div className="p-3 rounded-3" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}>
-                      <span className="fw-bold text-success fs-6 d-block mb-1">💵 Efectivo en Sistema</span>
+                      <span className="fw-bold text-success fs-6 d-block mb-1">Efectivo en Sistema</span>
                       <div className="d-flex justify-content-between small text-muted">
                         <span>Fondo Inicial:</span>
                         <span>${montoInicialTurno.toLocaleString('es-AR')}</span>
@@ -156,7 +156,7 @@ export const ModalCerrarTurno: React.FC<ModalCerrarTurnoProps> = ({
 
                   <div className="col-md-6">
                     <div className="p-3 rounded-3" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}>
-                      <span className="fw-bold text-info fs-6 d-block mb-1 text-info-custom">💳 Transferencias Digitales</span>
+                      <span className="fw-bold text-info fs-6 d-block mb-1 text-info-custom">Transferencias Digitales</span>
                       <div className="d-flex justify-content-between small mt-3" style={{ color: textMuted }}>
                         <span>Total Digital Acumulado:</span>
                         <span className="fw-bold text-info fs-5 text-info-custom">${(datosArqueo?.totalTransferencias || 0).toLocaleString('es-AR')}</span>
@@ -182,7 +182,7 @@ export const ModalCerrarTurno: React.FC<ModalCerrarTurnoProps> = ({
                       id="efectivoReal"
                       className="form-control form-control-lg font-monospace text-center fs-2 fw-bold"
                       style={{
-                        backgroundColor: '#18181b',
+                        backgroundColor: inputBg,
                         color: inputTextColor,
                         borderColor: '#f59e0b',
                         borderRadius: '8px'

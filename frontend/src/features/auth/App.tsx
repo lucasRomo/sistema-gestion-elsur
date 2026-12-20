@@ -61,6 +61,10 @@ function App() {
   return <SidebarLayout activeItem={activeItem}>{children}</SidebarLayout>;
 };
 
+  // Pantallas que ya traen su propio menú lateral: en el celular tampoco se abren (ahí el
+  // sistema es solo de consulta), así no se pueden crear pedidos ni movimientos de caja.
+  const soloEnPc = (vista: React.ReactNode) => (isMobile ? <MobileLayout /> : vista);
+
   return (
     <ThemeProvider>
       <TurnoProvider>
@@ -116,9 +120,11 @@ function App() {
 
             <Route path="/compra-insumos" element={
               <ProtectedRoute permisoRequerido="Compra de Insumos">
-                <SidebarLayout activeItem="Compra de Insumos">
-                  <CompraInsumosView />
-                </SidebarLayout>
+                {soloEnPc(
+                  <SidebarLayout activeItem="Compra de Insumos">
+                    <CompraInsumosView />
+                  </SidebarLayout>
+                )}
               </ProtectedRoute>
             } />
 
@@ -130,19 +136,19 @@ function App() {
 
             <Route path="/pedidos-pendientes" element={
               <ProtectedRoute permisoRequerido="Pedidos Pendientes">
-                <PedidosPendientesView />
+                {soloEnPc(<PedidosPendientesView />)}
               </ProtectedRoute>
             } />
 
             <Route path="/historial-pedidos" element={
               <ProtectedRoute permisoRequerido="Historial de Pedidos">
-             <HistorialPedidosPage />
+                {soloEnPc(<HistorialPedidosPage />)}
               </ProtectedRoute>
             } />
 
             <Route path="/caja" element={
               <ProtectedRoute permisoRequerido="Caja">
-              <CajaView />
+                {soloEnPc(<CajaView />)}
               </ProtectedRoute>
             } />
 
@@ -178,7 +184,7 @@ function App() {
 
             <Route path="/gestion-usuarios" element={
               <ProtectedRoute permisoRequerido="Gestión de Usuarios">
-               <GestionUsuariosView />
+                {soloEnPc(<GestionUsuariosView />)}
               </ProtectedRoute>
             } />
 

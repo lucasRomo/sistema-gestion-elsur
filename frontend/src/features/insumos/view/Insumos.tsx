@@ -24,6 +24,7 @@ import { SkeletonTabla } from '../../../components/common/SkeletonCarga';
 
 import { normalizarTexto } from '../../../utils/formato';
 import { MasAcciones } from '../../../components/common/MasAcciones';
+import { coincideEstado } from '../../../utils/estado';
 export const Insumos: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -57,7 +58,7 @@ export const Insumos: React.FC = () => {
 
   const insumosFiltrados = insumos.filter((i) => {
     const cumpleNombre = normalizarTexto(i.nombreInsumo).includes(normalizarTexto(filtroNombre));
-    const cumpleEstado = filtroEstado === 'Sin Filtro' || i.estado === filtroEstado;
+    const cumpleEstado = filtroEstado === 'Sin Filtro' || coincideEstado(i.estado, filtroEstado);
     return cumpleNombre && cumpleEstado;
   });
 

@@ -17,6 +17,7 @@ import { mostrarError } from '../../../config/dialogStore';
 import { SkeletonTabla } from '../../../components/common/SkeletonCarga';
 
 import { normalizarTexto } from '../../../utils/formato';
+import { coincideEstado } from '../../../utils/estado';
 export const Proveedores: React.FC = () => {
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -45,7 +46,7 @@ export const Proveedores: React.FC = () => {
     const cumpleNombre = normalizarTexto(p.nombreComercial).includes(normalizarTexto(filtroNombre)) || 
                          (normalizarTexto(p.contactoNombre).includes(normalizarTexto(filtroNombre))) ||
                          (normalizarTexto(p.emailContacto).includes(normalizarTexto(filtroNombre)));
-    const cumpleEstado = filtroEstado === 'Sin Filtro' || p.estado === filtroEstado;
+    const cumpleEstado = filtroEstado === 'Sin Filtro' || coincideEstado(p.estado, filtroEstado);
     const cumpleTipo = filtroTipo === 'Sin Filtro' || (p.tipoProveedor?.descripcion === filtroTipo);
     return cumpleNombre && cumpleEstado && cumpleTipo;
   });

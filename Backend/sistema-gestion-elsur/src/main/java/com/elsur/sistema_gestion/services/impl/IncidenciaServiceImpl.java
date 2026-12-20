@@ -52,6 +52,7 @@ public class IncidenciaServiceImpl implements IncidenciaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la máquina con id: " + idMaquina));
 
         maquina.setEstado("FUERA DE SERVICIO");
+        maquina.setActivo(false);
         maquinaRepository.save(maquina);
 
         Incidencia incidencia = new Incidencia();
@@ -90,6 +91,7 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
         Maquina maquina = incidencia.getMaquina();
         maquina.setEstado("MANTENIMIENTO");
+        maquina.setActivo(false);
         maquinaRepository.save(maquina);
 
         return incidenciaRepository.save(incidencia);
@@ -120,6 +122,7 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
         if (pendientes.size() <= 1) {
             maquina.setEstado("OPERATIVA");
+            maquina.setActivo(true);
             maquinaRepository.save(maquina);
         }
 

@@ -42,6 +42,10 @@ export const MatrizPermisosView: React.FC = () => {
     cargandoPerfilesHuerfanos,
     alternarPerfilesHuerfanos,
     eliminarPerfilHuerfano,
+    permisosPerfilHuerfano,
+    alternarVistaPerfilHuerfano,
+    asignarPerfilHuerfano,
+    usuariosParaAsignar,
     togglePermiso,
     esPermisoProtegido,
     avisoConversionPerfil,
@@ -191,18 +195,58 @@ export const MatrizPermisosView: React.FC = () => {
               {perfilesHuerfanos.map((rol: any) => (
                 <div
                   key={rol.idRol}
-                  className="p-2 rounded d-flex justify-content-between align-items-center"
+                  className="p-2 rounded"
                   style={{ backgroundColor: isDark ? '#222122' : '#f8fafc', border: isDark ? '1px solid #2d2d30' : '1px solid #e2e8f0' }}
                 >
-                  <span className={isDark ? 'text-white' : 'text-dark'} style={{ fontSize: '0.85rem' }}>{rol.nombreRol}</span>
-                  <button
-                    onClick={() => eliminarPerfilHuerfano(rol.idRol)}
-                    className="btn btn-sm text-white fw-bold d-flex align-items-center gap-1"
-                    style={{ backgroundColor: '#a52a2a', border: '1px solid #dc3545', fontSize: '0.75rem' }}
-                    title="Eliminar perfil huérfano"
-                  >
-                    <i className="bi bi-trash"></i>
-                  </button>
+                  <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span className={isDark ? 'text-white' : 'text-dark'} style={{ fontSize: '0.85rem' }}>{rol.nombreRol}</span>
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <button
+                        onClick={() => alternarVistaPerfilHuerfano(rol.idRol)}
+                        className="btn btn-sm fw-bold d-flex align-items-center gap-1"
+                        style={{ backgroundColor: 'transparent', border: '1px solid #8e45e0', color: '#8e45e0', fontSize: '0.75rem' }}
+                        title="Ver los módulos que tiene habilitados este perfil"
+                      >
+                        <i className={`bi ${permisosPerfilHuerfano[rol.idRol] ? 'bi-eye-slash' : 'bi-eye'}`}></i>
+                        {permisosPerfilHuerfano[rol.idRol] ? 'Ocultar' : 'Ver permisos'}
+                      </button>
+                      <select
+                        className={`form-select form-select-sm ${isDark ? 'text-white' : 'text-dark'}`}
+                        style={{ width: 'auto', minWidth: '170px', fontSize: '0.75rem', backgroundColor: isDark ? '#18181b' : '#ffffff', borderColor: isDark ? '#3f3f46' : '#cbd5e1' }}
+                        value=""
+                        onChange={(e) => { if (e.target.value) asignarPerfilHuerfano(rol.idRol, Number(e.target.value)); }}
+                        title="Asignarle este perfil a un usuario"
+                      >
+                        <option value="">Asignar a un usuario…</option>
+                        {usuariosParaAsignar
+                          .filter((u: any) => u.idUsuario !== 1)
+                          .map((u: any) => (
+                            <option key={u.idUsuario} value={u.idUsuario}>
+                              {u.nombreUsuario}{u.persona ? ` (${u.persona.nombre} ${u.persona.apellido})` : ''}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        onClick={() => eliminarPerfilHuerfano(rol.idRol)}
+                        className="btn btn-sm text-white fw-bold d-flex align-items-center gap-1"
+                        style={{ backgroundColor: '#a52a2a', border: '1px solid #dc3545', fontSize: '0.75rem' }}
+                        title="Eliminar perfil huérfano"
+                      >
+                        <i className="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                  {permisosPerfilHuerfano[rol.idRol] && (
+                    <div className="d-flex flex-wrap gap-1 mt-2">
+                      {permisosPerfilHuerfano[rol.idRol].length === 0 ? (
+                        <span className="text-secondary" style={{ fontSize: '0.75rem' }}>Este perfil no tiene ningún módulo habilitado.</span>
+                      ) : permisosPerfilHuerfano[rol.idRol].map(nombre => (
+                        <span key={nombre} className="badge rounded-pill" style={{ backgroundColor: isDark ? '#2e1a47' : '#f3e8ff', color: isDark ? '#d8b4fe' : '#6b21a8', fontSize: '0.72rem' }}>
+                          {nombre}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

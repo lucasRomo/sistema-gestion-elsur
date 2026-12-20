@@ -116,7 +116,7 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     private static final java.util.regex.Pattern FECHA_DD_MM_AAAA =
-            java.util.regex.Pattern.compile("^([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})$");
+            java.util.regex.Pattern.compile("^([0-9]{1,2})[/-]([0-9]{1,2})[/-]([0-9]{4})$");
 
     @Override
     public java.util.Map<String, Object> listarHistorialPaginado(String estado, String busqueda, int pagina, int tamano) {

@@ -72,7 +72,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (!"Activo".equalsIgnoreCase(p.getEstado())) return;
 
         if (doc.isPresent() && !"Activo".equalsIgnoreCase(doc.get().getEstado())) {
-            p.setEstado("Inactivo");
+            p.setEstado("Desactivado");
             productoRepository.save(p);
         }
     }

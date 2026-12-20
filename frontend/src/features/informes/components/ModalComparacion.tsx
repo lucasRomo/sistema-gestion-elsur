@@ -202,7 +202,7 @@ export const ModalComparacion: React.FC<ModalComparacionProps> = ({
                     <h6 className="fw-bold text-info-custom mb-3">
                       Período Actual ({comparacionData.periodoActual.desde} a {comparacionData.periodoActual.hasta})
                     </h6>
-                    <div style={{ height: '320px', width: '100%' }}>
+                    <div style={{ height: '360px', width: '100%' }}>
                       {renderGraficoEspecifico && renderGraficoEspecifico(informeComparacion, comparacionData.actual, false)}
                     </div>
                   </div>
@@ -213,7 +213,7 @@ export const ModalComparacion: React.FC<ModalComparacionProps> = ({
                     <h6 className="fw-bold text-secondary mb-3">
                       Período Anterior ({comparacionData.periodoAnterior.desde} a {comparacionData.periodoAnterior.hasta})
                     </h6>
-                    <div style={{ height: '320px', width: '100%' }}>
+                    <div style={{ height: '360px', width: '100%' }}>
                       {renderGraficoEspecifico && renderGraficoEspecifico(informeComparacion, comparacionData.anterior, true)}
                     </div>
                   </div>

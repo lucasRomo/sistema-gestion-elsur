@@ -3,6 +3,7 @@ import type { Insumo } from '../types/Insumo';
 import type { Proveedor } from '../../proveedores/types/Proveedor';
 import { useTheme } from '../../../Context/ThemeContext';
 import { getProveedores } from '../services/insumoService';
+import { coincideEstado, normalizarEstado } from '../../../utils/estado';
 
 interface InsumoProveedoresModalProps {
   show: boolean;
@@ -41,7 +42,7 @@ export const InsumoProveedoresModal: React.FC<InsumoProveedoresModalProps> = ({ 
   }, [show, insumo]);
 
   const proveedoresFiltrados = proveedores.filter(p => 
-    filtroEstado === 'Todos' ? true : p.estado === filtroEstado
+    filtroEstado === 'Todos' ? true : coincideEstado(p.estado, filtroEstado)
   );
 
   if (!show || !insumo) return null;
@@ -113,7 +114,7 @@ export const InsumoProveedoresModal: React.FC<InsumoProveedoresModalProps> = ({ 
                            ? (isDark ? 'rgba(34, 197, 94, 0.15)' : '#dcfce7') : (isDark ? 'rgba(239, 68, 68, 0.15)' : '#fee2e2'),
                            color: p.estado === 'Activo' ? (isDark ? '#4ade80' : '#15803d') : (isDark ? '#f87171' : '#b91c1c'),
                            border: `1px solid ${ p.estado === 'Activo' ? (isDark ? '#22c55e' : '#86efac') : (isDark ? '#ef4444' : '#fca5a5')}`
-                          }}> {p.estado} </span>
+                          }}> {normalizarEstado(p.estado)} </span>
                         </td>
                       </tr>
                     ))

@@ -577,7 +577,7 @@ export const SelectorProductosForm: React.FC<Props> = ({
       {showModalCantidadInvalida && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1060 }}>
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content p-4 text-white" style={{ border: '2px solid #ffc107', backgroundColor: '#18181b', borderRadius: '12px' }}>
+            <div className="modal-content p-4" style={{ color: isDark ? '#ffffff' : '#000000', border: '2px solid #ffc107', backgroundColor: isDark ? '#18181b' : '#ffffff', borderRadius: '12px' }}>
               <div className="text-center mb-3">
                 <i className="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
                 <h5 className="fw-bold mt-2 text-warning">Cantidad inválida</h5>
@@ -598,7 +598,7 @@ export const SelectorProductosForm: React.FC<Props> = ({
       {showModalStockError && insumoFaltante && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1060 }}>
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content p-4 text-white" style={{ border: '2px solid #dc3545', backgroundColor: '#18181b', borderRadius: '12px' }}>
+            <div className="modal-content p-4" style={{ color: isDark ? '#ffffff' : '#000000', border: '2px solid #dc3545', backgroundColor: isDark ? '#18181b' : '#ffffff', borderRadius: '12px' }}>
               <div className="text-center mb-3">
                 <i className="bi bi-x-circle-fill fs-1 text-danger"></i>
                 <h5 className="fw-bold mt-2 text-danger">Stock Insuficiente</h5>
@@ -606,7 +606,7 @@ export const SelectorProductosForm: React.FC<Props> = ({
               <p className="small text-light text-center">
                 El {insumoFaltante.tipo.toLowerCase()} <b>"{insumoFaltante.nombre}"</b> no tiene suficiente stock considerando los pedidos pendientes y el actual.
               </p>
-              <p className="small text-secondary text-center">
+              <p className="small text-center" style={{ color: isDark ? '#d4d4d8' : '#334155' }}>
                 Faltan <b>{insumoFaltante.faltante} {insumoFaltante.unidad}</b> para cubrir la cantidad requerida.
               </p>
               <div className="d-flex justify-content-center mt-3">
@@ -622,7 +622,7 @@ export const SelectorProductosForm: React.FC<Props> = ({
       {showModalStockMinimo && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1060 }}>
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content p-4 text-white" style={{ border: '2px solid #ffc107', backgroundColor: '#18181b', borderRadius: '12px' }}>
+            <div className="modal-content p-4" style={{ color: isDark ? '#ffffff' : '#000000', border: '2px solid #ffc107', backgroundColor: isDark ? '#18181b' : '#ffffff', borderRadius: '12px' }}>
               <div className="text-center mb-3">
                 <i className="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
                 <h5 className="fw-bold mt-2 text-warning">Stock Restante Crítico</h5>
@@ -632,7 +632,7 @@ export const SelectorProductosForm: React.FC<Props> = ({
               </p>
               <div className="list-group mb-3" style={{ maxHeight: '180px', overflowY: 'auto' }}>
                 {insumosCriticos.map((ins, idx) => (
-                  <div key={idx} className="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
+                  <div key={idx} className={`list-group-item ${isDark ? 'bg-dark text-white border-secondary' : 'bg-light text-dark'} d-flex justify-content-between align-items-center`}>
                     <div>
                       <span className="fw-bold d-block">{ins.nombre}</span>
                       <small className="text-muted">{ins.tipo}</small>
@@ -655,17 +655,17 @@ export const SelectorProductosForm: React.FC<Props> = ({
       {showModalMaquinas && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1060 }}>
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content p-4 text-white" style={{ border: '2px solid #ffc107', backgroundColor: '#18181b', borderRadius: '12px' }}>
+            <div className="modal-content p-4" style={{ color: isDark ? '#ffffff' : '#000000', border: '2px solid #ffc107', backgroundColor: isDark ? '#18181b' : '#ffffff', borderRadius: '12px' }}>
               <div className="text-center mb-3">
                 <i className="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
                 <h5 className="fw-bold mt-2 text-warning">Maquinaria Fuera de Servicio</h5>
               </div>
               <div className="list-group mb-3" style={{ maxHeight: '200px', overflowY: 'auto' }}>
                 {conflictosMaquinas.map((conf, idx) => (
-                  <div key={idx} className="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
+                  <div key={idx} className={`list-group-item ${isDark ? 'bg-dark text-white border-secondary' : 'bg-light text-dark'} d-flex justify-content-between align-items-center`}>
                     <div>
                       <div className="fw-bold">{conf.productoNombre}</div>
-                      <small className="text-secondary">Equipo: {conf.maquinaNombre}</small>
+                      <small style={{ color: isDark ? '#d4d4d8' : '#334155' }}>Equipo: {conf.maquinaNombre}</small>
                     </div>
                     <span className="badge bg-danger">{conf.estado}</span>
                   </div>
