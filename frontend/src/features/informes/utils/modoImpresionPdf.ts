@@ -66,7 +66,10 @@ export const capturarElementoParaPdf = async (
   const leyendasOriginales = Array.from(elementoOriginal.querySelectorAll<HTMLElement>('.recharts-legend-wrapper'));
   const altoExtra = leyendasOriginales.reduce((max, el) => Math.max(max, el.scrollHeight - el.clientHeight), 0);
   // scrollHeight: el gráfico (360 px) es más alto que su tarjeta (340 px) y la leyenda queda abajo de todo.
-  const altoFinal = Math.max(rect.height, elementoOriginal.scrollHeight) + altoExtra;
+  // En las tortas, la leyenda baja un poco para no pisar la etiqueta de la porción de más abajo
+  // (pasaba cuando el nombre ocupa dos líneas, por ejemplo con la ventana de una tablet).
+  const separacionLeyenda = elementoOriginal.querySelector('.recharts-pie') ? 16 : 0;
+  const altoFinal = Math.max(rect.height, elementoOriginal.scrollHeight) + altoExtra + separacionLeyenda;
 
   const clon = elementoOriginal.cloneNode(true) as HTMLElement;
   clon.style.width = `${rect.width}px`;
@@ -74,8 +77,13 @@ export const capturarElementoParaPdf = async (
   clon.classList.add(CLASE_ACTIVA);
   clon.querySelectorAll<HTMLElement>('.recharts-legend-wrapper').forEach((el, i) => {
     const original = leyendasOriginales[i];
-    if (!original || original.scrollHeight <= original.clientHeight) return;
-    el.style.top = `${original.offsetTop}px`;
+    if (!original) return;
+    if (separacionLeyenda) {
+      el.style.top = `${original.offsetTop + separacionLeyenda}px`;
+      el.style.bottom = 'auto';
+    }
+    if (original.scrollHeight <= original.clientHeight) return;
+    el.style.top = `${original.offsetTop + separacionLeyenda}px`;
     el.style.bottom = 'auto';
     el.style.height = 'auto';
     el.style.maxHeight = 'none';

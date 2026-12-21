@@ -158,7 +158,11 @@ export const AsistenteWidget: React.FC<AsistenteWidgetProps> = ({ modulo }) => {
       ))}
 
       {cargando && (
-        <div style={{ alignSelf: 'flex-start', color: mutedText, fontSize: '0.85rem' }}>
+        <div
+          role="status"
+          style={{ alignSelf: 'flex-start', color: mutedText, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          <span className="spinner-border spinner-border-sm" style={{ color: '#8e45e0' }} aria-hidden="true" />
           Escribiendo...
         </div>
       )}

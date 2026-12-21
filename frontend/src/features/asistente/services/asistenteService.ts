@@ -9,8 +9,10 @@ export const asistenteService = {
   async preguntar(mensaje: string, modulo: string | null, historial: MensajeChat[]): Promise<string> {
     const token = localStorage.getItem('token_sesion');
 
+    // skipLoading: la espera se muestra dentro de la ventana del chat, no tapando toda la pantalla.
     const res = await apiFetch(`${API_BASE_URL}/asistente/preguntar`, {
       method: 'POST',
+      skipLoading: true,
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

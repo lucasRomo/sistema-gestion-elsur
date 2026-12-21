@@ -76,6 +76,10 @@ export const MatrizPermisosView: React.FC = () => {
         `}</style>
       )}
 
+      {/* La matriz se ve igual que en una pantalla común: si la ventana es más angosta (tablet),
+          se desplaza de costado como las tablas, en vez de apretar los nombres y los badges. */}
+      <div style={{ overflowX: 'auto' }}>
+      <div style={{ minWidth: '1000px' }}>
       <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
         <div>
           <h3 className="fw-bold mb-0" style={{ fontSize: '1.6rem', color: isDark ? '#ffffff' : '#1e293b' }}>
@@ -334,6 +338,8 @@ export const MatrizPermisosView: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
+      </div>
 
       <ModalesMatrizPermisos 
         mostrarModalNuevoRol={mostrarModalNuevoRol}
