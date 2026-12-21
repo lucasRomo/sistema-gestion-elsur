@@ -118,10 +118,13 @@ export const DashboardPrincipal: React.FC = () => {
         </div>
       </div>
 
-      <div className="row mb-3 g-3 flex-grow-0" style={{ minHeight: '220px' }}>
-        <div className="col-12 col-md-4"><PedidosPendientesCard /></div>
-        <div className="col-12 col-md-4"><NotificacionesCard /></div>
-        <div className="col-12 col-md-4"><FaltaStockCard /></div>
+      {/* Cada tarjeta mantiene el ancho que tiene en una pantalla común (mínimo 320 px). En pantallas
+          angostas, como una tablet o la ventana achicada, la fila se desplaza de costado en vez de apretar
+          las tarjetas y cortar los textos. */}
+      <div className="d-flex gap-3 mb-3 pb-1 flex-grow-0" style={{ minHeight: '220px', overflowX: 'auto' }}>
+        <div style={{ flex: '1 0 320px', minWidth: 0 }}><PedidosPendientesCard /></div>
+        <div style={{ flex: '1 0 320px', minWidth: 0 }}><NotificacionesCard /></div>
+        <div style={{ flex: '1 0 320px', minWidth: 0 }}><FaltaStockCard /></div>
       </div>
 
       <div

@@ -413,11 +413,11 @@ export const HistorialIncidenciasModal: React.FC<Props> = ({
                             borderLeft: '4px solid #dc3545'
                           }}>
                             <div>
-                              <div className="d-flex justify-content-between align-items-center mb-2">
-                                <span className="badge bg-danger d-flex align-items-center gap-1">
+                              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+                                <span className="badge bg-danger d-flex align-items-center gap-1 text-nowrap">
                                   <i className="bi bi-exclamation-octagon-fill"></i> 1. REPORTADO
                                 </span>
-                                <small style={{ color: textSubtle, fontSize: '0.72rem' }}>
+                                <small className="text-nowrap" style={{ color: textSubtle, fontSize: '0.72rem' }}>
                                   {inc.fechaReporte ? new Date(inc.fechaReporte).toLocaleString() : '-'}
                                 </small>
                               </div>
@@ -438,11 +438,11 @@ export const HistorialIncidenciasModal: React.FC<Props> = ({
                             borderLeft: `4px solid ${tieneMantenimiento || esMantenimientoActivo ? '#ffc107' : '#6c757d'}`
                           }}>
                             <div>
-                              <div className="d-flex justify-content-between align-items-center mb-2">
+                              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                                 <span className={`badge ${tieneMantenimiento || esMantenimientoActivo ? 'bg-warning text-dark' : 'bg-secondary'} d-flex align-items-center gap-1`}>
                                   <i className="bi bi-tools"></i> 2. MANTENIMIENTO
                                 </span>
-                                <small style={{ color: textSubtle, fontSize: '0.72rem' }}>
+                                <small className="text-nowrap" style={{ color: textSubtle, fontSize: '0.72rem' }}>
                                   {inc.fechaMantenimiento ? new Date(inc.fechaMantenimiento).toLocaleString() : (esResuelta ? 'COMPLETADO' : 'PENDIENTE')}
                                 </small>
                               </div>
@@ -509,12 +509,12 @@ export const HistorialIncidenciasModal: React.FC<Props> = ({
                             borderLeft: `4px solid ${esResuelta ? '#20c997' : '#6c757d'}`
                           }}>
                             <div>
-                              <div className="d-flex justify-content-between align-items-center mb-2">
+                              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                                 <span className={`badge ${esResuelta ? 'bg-success' : 'bg-secondary'} d-flex align-items-center gap-1`}>
                                   <i className="bi bi-check-circle-fill"></i> 3. ALTA OPERATIVA
                                 </span>
                                 {esResuelta && (
-                                  <small style={{ color: textSubtle, fontSize: '0.72rem' }}>
+                                  <small className="text-nowrap" style={{ color: textSubtle, fontSize: '0.72rem' }}>
                                     {inc.fechaResolucion ? new Date(inc.fechaResolucion).toLocaleString() : '-'}
                                   </small>
                                 )}
