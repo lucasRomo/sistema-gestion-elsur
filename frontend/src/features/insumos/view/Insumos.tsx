@@ -25,6 +25,7 @@ import { SkeletonTabla } from '../../../components/common/SkeletonCarga';
 import { normalizarTexto } from '../../../utils/formato';
 import { MasAcciones } from '../../../components/common/MasAcciones';
 import { coincideEstado } from '../../../utils/estado';
+import { FiltroNivelStock, nivelDeStock, NOMBRE_NIVEL, type NivelStock } from '../../../components/common/FiltroNivelStock';
 export const Insumos: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -40,6 +41,7 @@ export const Insumos: React.FC = () => {
   
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Sin Filtro');
+  const [filtroNivel, setFiltroNivel] = useState<NivelStock>('todos');
   const [insumoProveedoresSeleccionado, setInsumoProveedoresSeleccionado] = useState<Insumo | null>(null);
   const [insumoConvertirSeleccionado, setInsumoConvertirSeleccionado] = useState<Insumo | null>(null);
   
@@ -56,11 +58,18 @@ export const Insumos: React.FC = () => {
   const [mostrarExito, setMostrarExito] = useState(false);
   const [mensajeExito, setMensajeExito] = useState('');
 
-  const insumosFiltrados = insumos.filter((i) => {
+  const nivelInsumo = (i: Insumo) => nivelDeStock(Number(i.stockActual ?? 0), Number(i.stockMinimo ?? 0));
+  const insumosSinNivel = insumos.filter((i) => {
     const cumpleNombre = normalizarTexto(i.nombreInsumo).includes(normalizarTexto(filtroNombre));
     const cumpleEstado = filtroEstado === 'Sin Filtro' || coincideEstado(i.estado, filtroEstado);
     return cumpleNombre && cumpleEstado;
   });
+  const insumosFiltrados = insumosSinNivel.filter((i) => filtroNivel === 'todos' || nivelInsumo(i) === filtroNivel);
+  const conteosNivel = insumosSinNivel.reduce(
+    (acc, i) => ({ ...acc, [nivelInsumo(i)]: acc[nivelInsumo(i)] + 1 }),
+    { todos: insumosSinNivel.length, ok: 0, proximo: 0, critico: 0, sin: 0 } as Record<NivelStock, number>
+  );
+  const nombreFiltro = filtroNivel === 'todos' ? undefined : NOMBRE_NIVEL[filtroNivel];
 
   const itemsStockCritico: ItemStockCritico[] = insumos.map((i: any) => ({
     id: i.idInsumo || i.id || i.nombreInsumo,
@@ -107,12 +116,22 @@ export const Insumos: React.FC = () => {
         setFiltroEstado={setFiltroEstado}
       />
 
+      <FiltroNivelStock
+        nivel={filtroNivel}
+        setNivel={setFiltroNivel}
+        conteos={conteosNivel}
+        hayFilas={insumosFiltrados.length > 0}
+        isDark={theme === 'dark'}
+        onExcel={() => exportarInsumosExcel(insumosFiltrados, nombreFiltro)}
+        onPdf={() => exportarInsumosPDF(insumosFiltrados, undefined, undefined, nombreFiltro)}
+      />
+
       <div 
         className="rounded-3 border mb-3 font-monospace" 
         style={{ 
           backgroundColor: mainCardBg, 
           borderColor: cardBorder,
-          height: 'clamp(260px, calc(100vh - 290px), 65.3vh)', // en monitores grandes sigue siendo 65.3vh; en notebooks deja lugar a los botones de abajo
+          height: 'clamp(240px, calc(100vh - 340px), calc(65.3vh - 46px))', // deja lugar a los botones de nivel de stock y a los de abajo
           overflowY: 'auto',
           overflowX: 'auto', // si la tabla no entra (pantallas angostas), se desplaza en vez de cortar columnas
           display: 'block'
@@ -165,24 +184,6 @@ export const Insumos: React.FC = () => {
       </span>
     )}
   </button>
-
-          <button 
-            className="btn btn-outline-success fw-bold d-flex align-items-center justify-content-center px-3 py-2 shadow-sm"
-            onClick={() => exportarInsumosExcel(insumosFiltrados)}
-            disabled={insumosFiltrados.length === 0}
-            title="Exportar listado actual a Excel"
-          >
-            <i className="bi bi-file-earmark-excel-fill fs-5"></i>
-          </button>
-
-          <button 
-            className="btn btn-outline-danger fw-bold d-flex align-items-center justify-content-center px-3 py-2 shadow-sm"
-            onClick={() => exportarInsumosPDF(insumosFiltrados)}
-            disabled={insumosFiltrados.length === 0}
-            title="Exportar listado actual a PDF"
-          >
-            <i className="bi bi-file-earmark-pdf-fill fs-5"></i>
-          </button>
 
           <MasAcciones acciones={[
             { texto: 'Ver Relaciones', icono: 'bi-diagram-3', onClick: () => setShowRelacionesModal(true), estilo: { padding: '0.7rem clamp(0.75rem, 1.1vw, 1.4rem)', fontSize: '1rem', color: '#ffffff', backgroundColor: '#149bdf', borderColor: '#149bdf' } },

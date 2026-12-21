@@ -271,6 +271,8 @@ export const TarjetaPedido: React.FC<TarjetaPedidoProps> = ({
       h.estadoAnterior === 'DEVUELTO'
     );
 
+  // Con el total ya cobrado no se pueden registrar más pagos; los cobros se siguen viendo en "Comprobantes".
+  const pagadoCompleto = Number(p.monto_total ?? 0) - Number(p.monto_pago_adelantado ?? 0) <= 0.009;
   const esDevolucionReabierta = Boolean(
     p.estado === 'DEVUELTO' ||
     p.observaciones?.toLowerCase().includes('volver a hacer') || 
@@ -560,11 +562,12 @@ export const TarjetaPedido: React.FC<TarjetaPedidoProps> = ({
   <button 
     className="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
     style={{ '--bs-btn-hover-color': '#ffffff', '--bs-btn-active-color': '#ffffff' } as React.CSSProperties}
-    disabled={esDevolucionReabierta}
-    onClick={() => !esDevolucionReabierta && onSelectPago(p)}
+    disabled={esDevolucionReabierta || pagadoCompleto}
+    title={pagadoCompleto ? 'El pedido ya está pagado en su totalidad. Los cobros se ven en "Comprobantes".' : undefined}
+    onClick={() => !esDevolucionReabierta && !pagadoCompleto && onSelectPago(p)}
   >
-    <i className="bi bi-currency-dollar"></i>
-    <span>Cobrar / Pago</span>
+    <i className={pagadoCompleto ? 'bi bi-check2-circle' : 'bi bi-currency-dollar'}></i>
+    <span>{pagadoCompleto ? 'Pagado' : 'Cobrar / Pago'}</span>
   </button>
 
   <button 

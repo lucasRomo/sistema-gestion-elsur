@@ -29,6 +29,7 @@ import { SkeletonTabla } from '../../../components/common/SkeletonCarga';
 import { normalizarTexto } from '../../../utils/formato';
 import { MasAcciones } from '../../../components/common/MasAcciones';
 import { coincideEstado } from '../../../utils/estado';
+import { FiltroNivelStock, nivelDeStock, NOMBRE_NIVEL, type NivelStock } from '../../../components/common/FiltroNivelStock';
 export const Productos: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -60,6 +61,7 @@ export const Productos: React.FC = () => {
   const [mensajeExito, setMensajeExito] = useState('');
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Sin Filtro');
+  const [filtroNivel, setFiltroNivel] = useState<NivelStock>('todos');
   const [showSinRecetaModal, setShowSinRecetaModal] = useState(false);
   const [productoSinReceta, setProductoSinReceta] = useState<Producto | null>(null);
 
@@ -77,11 +79,19 @@ export const Productos: React.FC = () => {
     }
   }, [location.state, productos]);
 
-  const productosFiltrados = productos.filter((p: Producto) => {
+  // Los productos no tienen stock mínimo propio: se usa la misma tolerancia (5) que el modal de Stock Crítico.
+  const nivelProducto = (p: Producto) => nivelDeStock(Number(p.stock ?? 0), 5);
+  const productosSinNivel = productos.filter((p: Producto) => {
     const cumpleNombre = normalizarTexto(p.nombreProducto).includes(normalizarTexto(filtroNombre));
     const cumpleEstado = filtroEstado === 'Sin Filtro' || coincideEstado(p.estado, filtroEstado);
     return cumpleNombre && cumpleEstado;
   });
+  const productosFiltrados = productosSinNivel.filter((p) => filtroNivel === 'todos' || nivelProducto(p) === filtroNivel);
+  const conteosNivel = productosSinNivel.reduce(
+    (acc, p) => ({ ...acc, [nivelProducto(p)]: acc[nivelProducto(p)] + 1 }),
+    { todos: productosSinNivel.length, ok: 0, proximo: 0, critico: 0, sin: 0 } as Record<NivelStock, number>
+  );
+  const nombreFiltro = filtroNivel === 'todos' ? undefined : NOMBRE_NIVEL[filtroNivel];
 
   const itemsStockCritico: ItemStockCritico[] = productos.map((p: any) => ({
     id: p.idProducto || p.id || p.nombreProducto,
@@ -171,12 +181,22 @@ export const Productos: React.FC = () => {
         setFiltroEstado={setFiltroEstado}
       />
 
+      <FiltroNivelStock
+        nivel={filtroNivel}
+        setNivel={setFiltroNivel}
+        conteos={conteosNivel}
+        hayFilas={productosFiltrados.length > 0}
+        isDark={theme === 'dark'}
+        onExcel={() => exportarProductosExcel(productosFiltrados, nombreFiltro)}
+        onPdf={() => exportarProductosPDF(productosFiltrados, undefined, undefined, nombreFiltro)}
+      />
+
       <div 
         className="rounded-3 border mb-3 font-monospace" 
         style={{ 
           backgroundColor: mainCardBg, 
           borderColor: cardBorder,
-          height: 'clamp(260px, calc(100vh - 290px), 65.3vh)', // en monitores grandes sigue siendo 65.3vh; en notebooks deja lugar a los botones de abajo
+          height: 'clamp(240px, calc(100vh - 340px), calc(65.3vh - 46px))', // deja lugar a los botones de nivel de stock y a los de abajo
           overflowY: 'auto',
           overflowX: 'auto', // si la tabla no entra (pantallas angostas), se desplaza en vez de cortar columnas
           display: 'block'
@@ -226,24 +246,6 @@ export const Productos: React.FC = () => {
                 {cantidadCriticos}
               </span>
             )}
-          </button>
-
-          <button 
-            className="btn btn-outline-success fw-bold d-inline-flex align-items-center justify-content-center px-3 py-2 shadow-sm"
-            onClick={() => exportarProductosExcel(productosFiltrados)}
-            disabled={productosFiltrados.length === 0}
-            title="Exportar listado actual a Excel"
-          >
-            <i className="bi bi-file-earmark-excel-fill fs-5"></i>
-          </button>
-
-          <button 
-            className="btn btn-outline-danger fw-bold d-inline-flex align-items-center justify-content-center px-3 py-2 shadow-sm"
-            onClick={() => exportarProductosPDF(productosFiltrados)}
-            disabled={productosFiltrados.length === 0}
-            title="Exportar listado actual a PDF"
-          >
-            <i className="bi bi-file-earmark-pdf-fill fs-5"></i>
           </button>
 
           <MasAcciones acciones={[

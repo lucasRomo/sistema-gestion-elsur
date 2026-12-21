@@ -3,7 +3,7 @@ import type ExcelJS from 'exceljs';
 import type { Insumo } from '../types/Insumo';
 
 import { formatearMonto } from '../../../utils/formato';
-export const exportarInsumosExcel = async (insumos: Insumo[]) => {
+export const exportarInsumosExcel = async (insumos: Insumo[], filtro?: string) => {
   const Excel = await cargarExcel();
   const workbook = new Excel.Workbook();
   const worksheet = workbook.addWorksheet('Stock de Insumos');
@@ -57,7 +57,7 @@ export const exportarInsumosExcel = async (insumos: Insumo[]) => {
   const anchor = document.createElement('a');
   anchor.href = url;
   const fecha = new Date().toISOString().slice(0, 10);
-  anchor.download = `Stock_Insumos_${fecha}.xlsx`;
+  anchor.download = `Stock_Insumos${filtro ? '_' + filtro.replace(/\s+/g, '_') : ''}_${fecha}.xlsx`;
   anchor.click();
   window.URL.revokeObjectURL(url);
 };
@@ -65,7 +65,8 @@ export const exportarInsumosExcel = async (insumos: Insumo[]) => {
 export const exportarInsumosPDF = async (
   insumos: Insumo[],
   fechaDesde?: string,
-  fechaHasta?: string
+  fechaHasta?: string,
+  filtro?: string
 ) => {
   const { jsPDF, autoTable } = await cargarPdf();
   const doc = new jsPDF('landscape');
@@ -79,7 +80,7 @@ export const exportarInsumosPDF = async (
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
-  doc.text('INFORME DE STOCK DE INSUMOS', margin, 12);
+  doc.text(filtro ? `INFORME DE STOCK DE INSUMOS - ${filtro.toUpperCase()}` : 'INFORME DE STOCK DE INSUMOS', margin, 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -124,5 +125,5 @@ export const exportarInsumosPDF = async (
   });
 
   const fecha = new Date().toISOString().slice(0, 10);
-  doc.save(`Stock_Insumos_${fecha}.pdf`);
+  doc.save(`Stock_Insumos${filtro ? '_' + filtro.replace(/\s+/g, '_') : ''}_${fecha}.pdf`);
 };

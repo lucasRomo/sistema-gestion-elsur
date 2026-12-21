@@ -2,7 +2,7 @@ import { cargarExcel, cargarPdf } from '../../../utils/cargarExportadores';
 import type { Producto } from '../types/Producto';
 
 import { formatearMonto } from '../../../utils/formato';
-export const exportarProductosExcel = async (productos: Producto[]) => {
+export const exportarProductosExcel = async (productos: Producto[], filtro?: string) => {
   const Excel = await cargarExcel();
   const workbook = new Excel.Workbook();
   const worksheet = workbook.addWorksheet('Gestión de Productos');
@@ -62,7 +62,7 @@ export const exportarProductosExcel = async (productos: Producto[]) => {
   const anchor = document.createElement('a');
   anchor.href = url;
   const fecha = new Date().toISOString().slice(0, 10);
-  anchor.download = `Gestion_Productos_${fecha}.xlsx`;
+  anchor.download = `Gestion_Productos${filtro ? '_' + filtro.replace(/\s+/g, '_') : ''}_${fecha}.xlsx`;
   anchor.click();
   window.URL.revokeObjectURL(url);
 };
@@ -70,7 +70,8 @@ export const exportarProductosExcel = async (productos: Producto[]) => {
 export const exportarProductosPDF = async (
   productos: Producto[],
   fechaDesde?: string,
-  fechaHasta?: string
+  fechaHasta?: string,
+  filtro?: string
 ) => {
   const { jsPDF, autoTable } = await cargarPdf();
   const doc = new jsPDF('landscape');
@@ -84,7 +85,7 @@ export const exportarProductosPDF = async (
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
-  doc.text('INFORME DE GESTIÓN DE PRODUCTOS', margin, 12);
+  doc.text(filtro ? `INFORME DE GESTIÓN DE PRODUCTOS - ${filtro.toUpperCase()}` : 'INFORME DE GESTIÓN DE PRODUCTOS', margin, 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -127,5 +128,5 @@ export const exportarProductosPDF = async (
   });
 
   const fecha = new Date().toISOString().slice(0, 10);
-  doc.save(`Gestion_Productos_${fecha}.pdf`);
+  doc.save(`Gestion_Productos${filtro ? '_' + filtro.replace(/\s+/g, '_') : ''}_${fecha}.pdf`);
 };

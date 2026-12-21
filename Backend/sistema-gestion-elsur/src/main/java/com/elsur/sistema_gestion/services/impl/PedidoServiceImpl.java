@@ -850,6 +850,9 @@ public class PedidoServiceImpl implements PedidoService {
 
         BigDecimal montoBD = BigDecimal.valueOf(monto);
         BigDecimal saldoPendiente = pedido.getMonto_total().subtract(pedido.getMonto_pago_adelantado());
+        if (saldoPendiente.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new SolicitudInvalidaException("El pedido ya está pagado en su totalidad: no se pueden registrar más cobros.");
+        }
         if (montoBD.compareTo(saldoPendiente) > 0) {
             throw new SolicitudInvalidaException(
                 "El monto ingresado ($" + montoBD + ") no puede superar el saldo pendiente del pedido ($" + saldoPendiente + ")."
@@ -981,6 +984,9 @@ public class PedidoServiceImpl implements PedidoService {
 
         BigDecimal montoBD = BigDecimal.valueOf(monto);
         BigDecimal saldoPendiente = pedido.getMonto_total().subtract(pedido.getMonto_pago_adelantado());
+        if (saldoPendiente.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new SolicitudInvalidaException("El pedido ya está pagado en su totalidad: no se pueden registrar más cobros.");
+        }
         if (montoBD.compareTo(saldoPendiente) > 0) {
             throw new SolicitudInvalidaException(
                 "El monto ingresado ($" + montoBD + ") no puede superar el saldo pendiente del pedido ($" + saldoPendiente + ")."
