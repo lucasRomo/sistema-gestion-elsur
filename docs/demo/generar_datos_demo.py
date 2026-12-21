@@ -634,6 +634,58 @@ registro += [(dt(-60, 10), 1, 'Cliente', 'estado', 21, 'Activo', 'Desactivado'),
              (dt(-1, 8, 59), 4, 'Maquina', 'estado', 4, 'OPERATIVA', 'FUERA DE SERVICIO'), (dt(-2, 10, 31), 4, 'Maquina', 'estado', 7, 'FUERA DE SERVICIO', 'MANTENIMIENTO')]
 registro = sorted(x for x in registro if str(x[5]) != str(x[6]) and x[0] < HOY)
 
+# ---------------------------------------------------------------- seña y saldo final
+# Muchos trabajos se pagan en dos veces: una seña al encargarlos y el resto al retirarlos (o antes, si
+# el cliente pasa a pagar). Se arma después de la simulación y con su propio azar (R2), para no mover los
+# números de los pedidos del guion. Los pedidos del guion y las cuentas corrientes no se tocan.
+R2 = random.Random(20261221)
+DEL_GUION_OBJ = {id(p) for _, p in ESCENAS}
+
+
+def _hora_de(p, estado):
+    horas = [h[0] for h in p.hist if h[2] == estado]
+    return horas[-1] if horas else None
+
+
+def _extra(t, monto, texto):
+    return (t, round(monto, 2), R2.choices(['EFECTIVO', 'TRANSFERENCIA'], [45, 55])[0], texto, R2.choice(CAJEROS), 'extra')
+
+
+en_dos = 0
+for p in pedidos:
+    if p.rapida or p.es_cc or id(p) in DEL_GUION_OBJ or p.cliente in DEL_GUION or p.estado in ('PRESUPUESTO', 'CANCELADO'):
+        continue
+    if len(p.pagos) == 1 and abs(p.pagado() - p.total) < .01 and p.total >= 3000:
+        if R2.random() > {'ENTREGADO': .7, 'DEVUELTO': .7}.get(p.estado, .85):
+            continue
+        sena = round(p.total * R2.choice([.3, .4, .5]) / 100) * 100
+        t0, monto, tipo, texto, cajero = p.pagos[0]
+        if not 0 < sena < p.total:
+            continue
+        if (t0 - p.t).total_seconds() > 600:
+            # pagó todo al retirar: el pago queda como saldo final y se agrega la seña del día del encargo
+            p.pagos = [_extra(p.t + timedelta(seconds=1), sena, 'Seña/Adelanto inicial'), (t0, round(monto - sena, 2), tipo, texto, cajero)]
+        else:
+            # pagó todo al encargar: ese pago pasa a ser la seña y el resto se cobra después
+            if p.estado in ('ENTREGADO', 'DEVUELTO'):
+                t_saldo = (_hora_de(p, 'ENTREGADO') or p.ahora) - timedelta(minutes=2)
+            elif p.estado == 'FINALIZADO':
+                t_saldo = avanzar(p.fin or p.ahora, R2.randint(20, 500))
+            else:
+                t_saldo = avanzar(p.ahora, R2.randint(5, 120))
+            if t_saldo >= HOY or t_saldo <= t0 + timedelta(minutes=5):
+                continue
+            p.pagos = [(t0, sena, tipo, 'Seña/Adelanto inicial', cajero), _extra(t_saldo, p.total - sena, 'Cobro Pendiente de')]
+        en_dos += 1
+    elif p.estado in ('PENDIENTE', 'EN PROCESO', 'PAUSADO', 'FINALIZADO') and 0 < p.pagado() < p.total and R2.random() < .55:
+        # pasó a dejar otro pago antes de retirarlo: el resto si ya está terminado, o una parte si sigue en el taller
+        falta = round(p.total - p.pagado(), 2)
+        monto = falta if p.estado == 'FINALIZADO' else round(falta * .5 / 100) * 100
+        t_saldo = avanzar(max(p.ahora, p.pagos[-1][0]), R2.randint(20, 300))
+        if monto > 0 and t_saldo < HOY:
+            p.pagos.append(_extra(t_saldo, monto, 'Cobro Pendiente de'))
+            en_dos += 1
+
 # ---------------------------------------------------------------- numeración por orden cronológico
 pedidos.sort(key=lambda p: p.t)
 for n, p in enumerate(pedidos):
@@ -645,9 +697,16 @@ comprobantes_img = []
 movs = []          # (t, categoría, url, desc, método, monto, tipo, inc, pedido, usuario)
 pagos = []
 for p in pedidos:
-    for (t, monto, tipo, texto, cajero) in p.pagos:
+    for pg in sorted(p.pagos, key=lambda x: x[0]):
+        t, monto, tipo, texto, cajero = pg[:5]
         url = None
-        if tipo == 'TRANSFERENCIA' and not p.rapida and k_de(t) >= -4 and (p.estado not in ('ENTREGADO',) or R.random() < .3):
+        if len(pg) > 5:          # cobros agregados en "seña y saldo final": azar propio (R2)
+            con_foto = tipo == 'TRANSFERENCIA' and k_de(t) >= -21 and R2.random() < .6
+        elif tipo == 'TRANSFERENCIA' and not p.rapida and k_de(t) >= -4:
+            con_foto = p.estado not in ('ENTREGADO',) or R.random() < .3
+        else:
+            con_foto = tipo == 'TRANSFERENCIA' and not p.rapida and -21 <= k_de(t) < -4 and R2.random() < .3
+        if con_foto:
             url = f'demo_transferencia_{len(comprobantes_img) + 1:02d}.png'
             c = CLIENTES[p.cliente - 2] if p.cliente > 1 else ('Cliente de', 'mostrador')
             comprobantes_img.append((url, monto, f'{c[0]} {c[1]}', p.id))
@@ -972,6 +1031,9 @@ ing, egr = sum(m[5] for m in movs if m[6] == 'INGRESO'), sum(m[5] for m in movs 
 print(f'ingresos {ing:,.0f}  egresos {egr:,.0f}  comprobantes con imagen {len(comprobantes_img)}')
 vivos = [p for p in pedidos if p.estado in ('PENDIENTE', 'EN PROCESO', 'PAUSADO')]
 print('cola:', Counter(p.estado for p in pedidos if not p.rapida and p.estado != 'ENTREGADO'))
+print('pedidos pagados en dos veces (agregados):', en_dos, ' cobros por pedido (en cola / historial):',
+      Counter(len(p.pagos) for p in pedidos if not p.rapida and p.estado in ('PENDIENTE', 'EN PROCESO', 'PAUSADO', 'FINALIZADO')),
+      Counter(len(p.pagos) for p in pedidos if not p.rapida and p.estado in ('ENTREGADO', 'DEVUELTO')))
 print('pagados de más:', [p.id for p in pedidos if p.pagado() > p.total + .01], ' medios:', Counter('pagado' if p.pagado() >= p.total else 'parcial' if p.pagado() else 'sin pagos' for p in pedidos if not p.rapida))
 print('atrasados', sum(p.entrega < HOY for p in vivos), 'para hoy', sum(k_de(p.entrega) == 0 for p in vivos), 'vivos', len(vivos))
 consumo = defaultdict(float)
