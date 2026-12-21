@@ -27,14 +27,14 @@ PPT: 0:00 a 6:30. Demo: 6:30 a 29:00.
 13. **#1849 Andrés Villalba**, pasar a Entregado: **"Límite de Crédito Superado"**, con la opción de **Autorizar solo esta vez**.
 
 ## 4. Stock e insumos (16:30 a 21:30)
-14. **Insumos**: botones arriba de la tabla: **Todos · Con stock · Por agotarse · Stock crítico · Sin stock**.
-15. Tocar **Stock crítico** (12 insumos, por ejemplo **Espiral 20 mm**, 22 de 30), y después **PDF**: baja el listado de críticos.
-16. Tocar **Sin stock** (3 insumos), y después **Excel**.
-17. **Productos**: los mismos botones; **Por agotarse** muestra los artículos de librería con poco stock.
+14. **Insumos → botón Stock Crítico** (abajo, con el número 15): se abre la lista con filtros **Todos (25) · Sin stock (3) · Crítico (12) · Próximo (10)**.
+15. Tocar **Crítico** (por ejemplo **Espiral 20 mm**, 22 de 30) y después **PDF**: baja el informe de los críticos.
+16. Tocar **Sin stock** y después **Excel**: baja la planilla de lo que falta.
+17. **Productos → Stock Crítico**: el mismo modal, con los artículos de librería que se están por terminar.
 18. **Compra de Insumos → Cargar con IA**: subir `remito_carga_ia.jpg`, **Escanear Comprobante**.
 19. La IA detecta los **4 ítems** (Espiral 20 mm, Espiral 33 mm, Film A4 y Tapa térmica), todos **"Existe en BD"**. **Cargar ítems a la Compra**.
 20. Proveedor **Encuadernación Total**, método **Transferencia**, total **$124.700**, **Confirmar compra**.
-21. Volver a **Insumos → Stock crítico**: Espiral 20 mm tiene las cajas nuevas. **Abrir / Convertir Bulto** las pasa a unidades sueltas y sale del rojo.
+21. Volver a **Insumos**: Espiral 20 mm tiene las cajas nuevas. **Abrir / Convertir Bulto** las pasa a unidades sueltas y sale del rojo.
 
 ## 5. Máquinas y asistente (21:30 a 24:30)
 22. **Asistente** (botón violeta "?"): preguntar *"¿Cómo reporto una máquina rota?"*. La respuesta sale del manual de usuario.

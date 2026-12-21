@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTheme } from '../../../Context/ThemeContext';
 
 export interface ItemStockCritico {
@@ -15,22 +15,42 @@ interface Props {
   onClose: () => void;
   titulo?: string;
   items: ItemStockCritico[];
+  /** Si se pasa, el modal muestra Excel y PDF para descargar lo que se está viendo (según el filtro elegido). */
+  onDescargar?: (formato: 'excel' | 'pdf', ids: (number | string)[], nombreFiltro: string) => void;
 }
+
+type FiltroCritico = 'todos' | 'sin' | 'critico' | 'proximo';
+
+const nivelItem = (item: ItemStockCritico): Exclude<FiltroCritico, 'todos'> =>
+  item.stockActual <= 0 ? 'sin' : item.stockActual <= item.stockMinimoOTolerancia ? 'critico' : 'proximo';
+
+const FILTROS: { clave: FiltroCritico; texto: string; nombreArchivo: string; icono: string; color: string }[] = [
+  { clave: 'todos', texto: 'Todos', nombreArchivo: 'Críticos y próximos a agotarse', icono: 'bi-list-ul', color: 'secondary' },
+  { clave: 'sin', texto: 'Sin stock', nombreArchivo: 'Sin stock', icono: 'bi-x-octagon', color: 'danger' },
+  { clave: 'critico', texto: 'Crítico', nombreArchivo: 'Stock crítico', icono: 'bi-exclamation-triangle', color: 'warning' },
+  { clave: 'proximo', texto: 'Próximo', nombreArchivo: 'Próximos a agotarse', icono: 'bi-hourglass-split', color: 'info' },
+];
 
 export const ModalStockCriticoList: React.FC<Props> = ({
   show,
   onClose,
   titulo = 'Stock Crítico de Insumos',
-  items
+  items,
+  onDescargar
 }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [filtro, setFiltro] = useState<FiltroCritico>('todos');
 
   if (!show) return null;
 
-  const itemsCriticos = items.filter(
+  const todosCriticos = items.filter(
     (item) => item.stockActual <= item.stockMinimoOTolerancia + 5
   );
+  const itemsCriticos = todosCriticos.filter((item) => filtro === 'todos' || nivelItem(item) === filtro);
+  const cantidad = (clave: FiltroCritico) =>
+    clave === 'todos' ? todosCriticos.length : todosCriticos.filter((item) => nivelItem(item) === clave).length;
+  const nombreFiltro = FILTROS.find((f) => f.clave === filtro)!.nombreArchivo;
 
   const bgModal = isDark ? '#1a1a1c' : '#ffffff';
   const textColor = isDark ? '#ffffff' : '#0f172a';
@@ -73,7 +93,58 @@ export const ModalStockCriticoList: React.FC<Props> = ({
               A continuación se detallan los ítems en stock crítico o que se encuentran a 5 o menos unidades de alcanzar el límite permitido.
             </p>
 
-            {itemsCriticos.length === 0 ? (
+            {todosCriticos.length > 0 && (
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div className="d-flex flex-wrap gap-2" role="group" aria-label="Filtrar por nivel de stock">
+                  {FILTROS.map(({ clave, texto, icono, color }) => {
+                    const activo = filtro === clave;
+                    return (
+                      <button
+                        key={clave}
+                        type="button"
+                        className={`btn btn-sm fw-semibold d-inline-flex align-items-center gap-1 ${activo ? `btn-${color}` : `btn-outline-${color}`}`}
+                        aria-pressed={activo}
+                        onClick={() => setFiltro(clave)}
+                      >
+                        <i className={`bi ${icono}`}></i>
+                        {texto}
+                        <span className={`badge rounded-pill ms-1 ${activo ? 'bg-light text-dark' : `bg-${color} ${color === 'warning' || color === 'info' ? 'text-dark' : 'text-white'}`}`}>
+                          {cantidad(clave)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {onDescargar && (
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-success fw-semibold d-inline-flex align-items-center gap-1"
+                      disabled={itemsCriticos.length === 0}
+                      onClick={() => onDescargar('excel', itemsCriticos.map((i) => i.id), nombreFiltro)}
+                      title="Descargar en Excel los ítems del filtro elegido"
+                    >
+                      <i className="bi bi-file-earmark-excel-fill"></i> Excel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1"
+                      disabled={itemsCriticos.length === 0}
+                      onClick={() => onDescargar('pdf', itemsCriticos.map((i) => i.id), nombreFiltro)}
+                      title="Descargar en PDF los ítems del filtro elegido"
+                    >
+                      <i className="bi bi-file-earmark-pdf-fill"></i> PDF
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {todosCriticos.length > 0 && itemsCriticos.length === 0 ? (
+              <div className="alert alert-secondary text-center my-3 fw-semibold" role="alert">
+                No hay ítems en este nivel.
+              </div>
+            ) : itemsCriticos.length === 0 ? (
               <div className="alert alert-success text-center my-3 fw-bold" role="alert">
                 <i className="bi bi-check-circle-fill me-2"></i> ¡Excelente! Todos los niveles de stock están óptimos.
               </div>
